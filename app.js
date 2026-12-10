@@ -1,4 +1,4 @@
-const APP_VERSION = "pytorch-onnx-v5-20260817";
+const APP_VERSION = "tactical-v1-20261210";
 
 const ROWS = 4;
 const COLS = 8;
@@ -12,38 +12,10 @@ const BLACK_NAMES = { K: "將", A: "士", E: "象", R: "車", N: "馬", C: "包"
 const PIECE_COUNTS = { K: 1, A: 2, E: 2, R: 2, N: 2, C: 2, P: 5 };
 
 const DIFFICULTIES = {
-  easy: {
-    label: "入門", thinkMs: 160, comboThinkMs: 90, maxDepth: 2,
-    rootLimit: 9, nodeActionLimit: 7, moveQuota: 3, flipQuota: 3, darkQuota: 2,
-    chanceOutcomeLimit: 6, maxTacticalExtensions: 3, minCompletedDepth: 1,
-    minNodes: 90, earlyStopScoreGap: 520, captureGateWindow: 90,
-    darkRiskPenalty: 80, flipRiskPenalty: 18, comboKnownMargin: 18, comboDarkMargin: 95,
-    help: "模型資料不足時採用較簡單的快速備援；資料增加後會逐漸以您的棋路為主。",
-  },
-  normal: {
-    label: "一般", thinkMs: 420, comboThinkMs: 170, maxDepth: 3,
-    rootLimit: 13, nodeActionLimit: 10, moveQuota: 4, flipQuota: 4, darkQuota: 3,
-    chanceOutcomeLimit: 9, maxTacticalExtensions: 5, minCompletedDepth: 2,
-    minNodes: 260, earlyStopScoreGap: 420, captureGateWindow: 80,
-    darkRiskPenalty: 65, flipRiskPenalty: 12, comboKnownMargin: 12, comboDarkMargin: 75,
-    help: "模型資料不足時平衡模仿結果與快速局面判斷。",
-  },
-  hard: {
-    label: "困難", thinkMs: 900, comboThinkMs: 320, maxDepth: 4,
-    rootLimit: 17, nodeActionLimit: 13, moveQuota: 5, flipQuota: 5, darkQuota: 4,
-    chanceOutcomeLimit: 12, maxTacticalExtensions: 7, minCompletedDepth: 2,
-    minNodes: 600, earlyStopScoreGap: 320, captureGateWindow: 70,
-    darkRiskPenalty: 52, flipRiskPenalty: 8, comboKnownMargin: 8, comboDarkMargin: 58,
-    help: "模型資料不足時更重視安全吃子與避免立即被吃。",
-  },
-  master: {
-    label: "強敵", thinkMs: 1800, comboThinkMs: 520, maxDepth: 5,
-    rootLimit: 22, nodeActionLimit: 16, moveQuota: 6, flipQuota: 7, darkQuota: 5,
-    chanceOutcomeLimit: 14, maxTacticalExtensions: 9, minCompletedDepth: 3,
-    minNodes: 1200, earlyStopScoreGap: 240, captureGateWindow: 60,
-    darkRiskPenalty: 42, flipRiskPenalty: 5, comboKnownMargin: 4, comboDarkMargin: 45,
-    help: "模型資料不足時採用較穩健的快速備援；不執行耗時的多層搜尋。",
-  },
+  easy: {label:"入門", thinkMs:150, comboThinkMs:110, maxDepth:2, rootLimit:8, beam:5, maxNodes:16000, help:"較快決策，搜尋層數較少。"},
+  normal: {label:"一般", thinkMs:420, comboThinkMs:260, maxDepth:4, rootLimit:12, beam:7, maxNodes:45000, help:"兼顧棋力與反應速度。"},
+  hard: {label:"困難", thinkMs:750, comboThinkMs:450, maxDepth:5, rootLimit:16, beam:9, maxNodes:100000, help:"給 AI 更多時間分析反擊與連吃。"},
+  master: {label:"強敵", thinkMs:1400, comboThinkMs:800, maxDepth:6, rootLimit:20, beam:11, maxNodes:220000, help:"搜尋較深，複雜局面會思考較久。"},
 };
 
 const SEARCH_VALUE = { K: 950, A: 650, E: 520, R: 420, N: 340, C: 480, P: 220 };
@@ -96,7 +68,7 @@ function actionMotionDuration() { return loadActionDurationMs(); }
 function syncActionDurationCss() {
   document.documentElement.style.setProperty("--game-action-duration", `${loadActionDurationMs()}ms`);
 }
-function loadCorrectionMode() { const saved = localStorage.getItem("darkChessCorrectionMode"); return saved === null ? true : saved === "true"; }
+function loadCorrectionMode() { const saved = localStorage.getItem("darkChessCorrectionMode"); return saved === null ? false : saved === "true"; }
 function saveCorrectionMode(enabled) { localStorage.setItem("darkChessCorrectionMode", enabled ? "true" : "false"); }
 function isCorrectionInputActive() { return Boolean(state && state.correction && ["change", "takeover"].includes(state.correction.inputMode)); }
 
@@ -106,8 +78,6 @@ function initDom() {
     "difficultySelect", "comboRuleCheckbox", "aiDelayRange", "aiDelayValue", "difficultyHelp", "board", "statusText", "detailText",
     "humanColorLabel", "aiColorLabel", "turnOrb", "redGrave", "blackGrave", "capturedCount", "leftGraveTitle", "rightGraveTitle", "leftGraveCount", "rightGraveCount", "toast", "modal", "modalTitle", "modalText", "modalHomeBtn", "modalRestartBtn",
     "correctionModeCheckbox", "correctionPanel", "correctionText", "approveAiStepBtn", "changeAiStepBtn", "takeOverAiTurnBtn",
-    "learningModelStatus", "learningUpdatedAt", "learningGameCount", "learningGameBreakdown", "learningDecisionCount", "learningModelSize", "learningDataSize",
-    "learningBaseVersion", "learningPersonalVersion", "learningApprovalCount", "learningCorrectionCount", "learningDemoCount", "learningTop1", "learningTop3", "learningComboTop1", "learningDarkTop1", "learningStopTop1", "learningSequenceExact", "learningRecentTop1", "learningInferenceTime", "learningTrainingInfo", "learningPersistence", "learningParamCount", "exportLearningBtn", "importLearningBtn", "importLearningFile", "rollbackLearningBtn", "pytorchModelStatus", "importPytorchModelBtn", "importPytorchModelFile"
   ]) dom[id] = document.getElementById(id);
 }
 
@@ -124,7 +94,6 @@ function bindEvents() {
       return;
     }
     if (state.currentPlayer !== HUMAN || state.aiThinking) return;
-    recordHumanLearningDecision(["stop"], "normal");
     recordTurnAction(HUMAN, ["stop"], { type: "stop", successCapture: false, captured: null, lastMove: null, invalid: false }, {});
     state.combo = { active: false, r: null, c: null };
     state.selected = null;
@@ -133,18 +102,10 @@ function bindEvents() {
   if (dom.difficultySelect) dom.difficultySelect.addEventListener("change", () => { saveDifficulty(dom.difficultySelect.value); syncSettingsUI(); });
   dom.comboRuleCheckbox.addEventListener("change", () => { saveComboRule(dom.comboRuleCheckbox.checked); syncSettingsUI(); });
   dom.correctionModeCheckbox.addEventListener("change", () => { saveCorrectionMode(dom.correctionModeCheckbox.checked); syncSettingsUI(); });
-  if (dom.importPytorchModelBtn && dom.importPytorchModelFile) {
-    dom.importPytorchModelBtn.addEventListener("click", () => dom.importPytorchModelFile.click());
-    dom.importPytorchModelFile.addEventListener("change", importPytorchOnnxModel);
-  }
   dom.aiDelayRange.addEventListener("input", () => { saveActionDurationSeconds(dom.aiDelayRange.value); syncSettingsUI(); });
   dom.approveAiStepBtn.addEventListener("click", () => resolveAiCorrection("approve"));
   dom.changeAiStepBtn.addEventListener("click", () => resolveAiCorrection("change"));
   dom.takeOverAiTurnBtn.addEventListener("click", () => resolveAiCorrection("takeover"));
-  dom.exportLearningBtn.addEventListener("click", exportLearningArchive);
-  dom.importLearningBtn.addEventListener("click", () => dom.importLearningFile.click());
-  dom.importLearningFile.addEventListener("change", importLearningArchive);
-  dom.rollbackLearningBtn.addEventListener("click", rollbackLearningModel);
   dom.modalHomeBtn.addEventListener("click", () => { interruptCurrentGame(); hideModal(); showView("home"); });
   dom.modalRestartBtn.addEventListener("click", () => { hideModal(); newGame(); showView("game"); });
 }
@@ -170,6 +131,7 @@ function syncSettingsUI() {
 
 function createBoardButtons() {
   dom.board.innerHTML = "";
+  dom.boardButtons = [];
   for (let r = 0; r < ROWS; r += 1) {
     for (let c = 0; c < COLS; c += 1) {
       const cell = document.createElement("div");
@@ -183,13 +145,12 @@ function createBoardButtons() {
       button.addEventListener("click", () => onCellClick(r, c));
       cell.appendChild(button);
       dom.board.appendChild(cell);
+      dom.boardButtons[r * COLS + c] = button;
     }
   }
 }
 
 function newGame(startTurn = true) {
-  persistCurrentLearningTurn(true);
-  finishCurrentLearningGame("interrupted", "interrupted");
   cancelAiCorrection();
   if (aiWorkerRequests.size) recycleAiWorker();
   aiRunId += 1;
@@ -228,9 +189,6 @@ function newGame(startTurn = true) {
     completedTurns: 0,
     atomicPly: 0,
     aiSearchInfo: null,
-    learningGame: startTurn && window.DarkChessLearning ? window.DarkChessLearning.createSession() : null,
-    learningTurnNumber: 0,
-    learningSequenceIndex: 0,
     correction: {
       inputMode: null,
       takeOver: false,
@@ -242,9 +200,6 @@ function newGame(startTurn = true) {
       resolveInput: null,
     },
   };
-  if (window.DarkChessLearning && typeof window.DarkChessLearning.setGameplayActive === "function") {
-    window.DarkChessLearning.setGameplayActive(Boolean(startTurn));
-  }
   if (state.currentPlayer === AI && startTurn) {
     state.aiThinking = true;
     setStatus("AI 正在行動", "");
@@ -256,20 +211,7 @@ function newGame(startTurn = true) {
   }
 }
 
-function finishCurrentLearningGame(status, outcome) {
-  if (window.DarkChessLearning && typeof window.DarkChessLearning.setGameplayActive === "function") {
-    window.DarkChessLearning.setGameplayActive(false);
-  }
-  if (!state || !state.learningGame || !window.DarkChessLearning) return;
-  if (state.learningGame.status !== "active") return;
-  void window.DarkChessLearning.finishGame(state.learningGame, status, outcome).catch((error) => {
-    console.error("Unable to finish the learning game.", error);
-  });
-}
-
 function interruptCurrentGame() {
-  persistCurrentLearningTurn(true);
-  finishCurrentLearningGame("interrupted", "interrupted");
   cancelAiCorrection();
   if (aiWorkerRequests.size) recycleAiWorker();
   aiRunId += 1;
@@ -277,468 +219,19 @@ function interruptCurrentGame() {
   state.aiThinking = false;
   state.locked = true;
   state.pendingAction = null;
+  state.animation = null;
 }
 
-function recordHumanLearningDecision(action, labelType = "normal") {
-  if (!state || !state.learningGame || !window.DarkChessLearning) return false;
-  try {
-    const session = state.learningGame;
-    const snapshot = createWorkerStateSnapshot();
-    const comboPos = state.combo.active ? { r: state.combo.r, c: state.combo.c } : null;
-    const sequenceIndex = state.learningSequenceIndex++;
-    const options = {
-      labelType,
-      source: "human",
-      turnId: currentLearningTurnId(),
-      combo: state.combo.active,
-      comboStep: sequenceIndex,
-      sequenceIndex,
-      phase: learningPhaseLabel(),
-    };
-    if (typeof window.DarkChessLearning.recordPositionChoice === "function") {
-      void window.DarkChessLearning.recordPositionChoice(session, snapshot, HUMAN, comboPos, action, options).catch((error) => {
-        console.error("Unable to save the human learning decision.", error);
-      });
-      return true;
-    }
-    void requestWorkerPositionPreparation(snapshot, HUMAN, comboPos).then((prepared) => {
-      if (!prepared || !Array.isArray(prepared.candidates)) return false;
-      return window.DarkChessLearning.recordRawChoice(session, prepared.observation, prepared.candidates, action, options);
-    }).catch((error) => {
-      console.error("Unable to save the human learning decision.", error);
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function currentLearningTurnId() {
-  const gameId = state && state.learningGame ? state.learningGame.id : "game";
-  return `${gameId}-turn-${state ? state.learningTurnNumber : 0}`;
-}
-
-function persistCurrentLearningTurn(partial = false) {
-  if (!state || !state.learningGame || !window.DarkChessLearning || !state.turnActions.length) return;
-  void window.DarkChessLearning.recordTurn(state.learningGame, {
-    id: currentLearningTurnId(),
-    actor: state.currentPlayer,
-    color: state.playerColor[state.currentPlayer],
-    actions: state.turnActions.map((row) => ({ ...row, action: [...row.action] })),
-    partial,
-    completedAt: new Date().toISOString(),
-  }).catch((error) => {
-    console.error("Unable to save the learning turn.", error);
-  });
-}
-
-function learningPhaseLabel() {
-  const occupied = state.board.flat().filter(Boolean).length;
-  if (occupied >= 24) return "opening";
-  if (occupied >= 10) return "middle";
-  return "late";
-}
-
-function buildLearningObservation(actor, comboPos = null) {
-  const ownColor = state.playerColor[actor];
-  const enemyColor = ownColor ? opponentColor(ownColor) : null;
-  const channels = new Float32Array(ROWS * COLS * 25);
-  const kindIndex = { K: 0, A: 1, E: 2, R: 3, N: 4, C: 5, P: 6 };
-  const activeCombo = comboPos || (
-    state.combo.active && state.currentPlayer === actor
-      ? { r: state.combo.r, c: state.combo.c }
-      : null
-  );
-  const lastEvent = state.turnActions.length
-    ? state.turnActions[state.turnActions.length - 1]
-    : state.turnHistory.length && state.turnHistory[state.turnHistory.length - 1].actions.length
-      ? state.turnHistory[state.turnHistory.length - 1].actions.at(-1)
-      : null;
-
-  for (let r = 0; r < ROWS; r += 1) {
-    for (let c = 0; c < COLS; c += 1) {
-      const offset = (r * COLS + c) * 25;
-      const piece = state.board[r][c];
-      if (!piece) channels[offset + 15] = 1;
-      else if (!piece.faceUp) channels[offset + 14] = 1;
-      else if (ownColor) channels[offset + (piece.color === ownColor ? 0 : 7) + kindIndex[piece.kind]] = 1;
-      else channels[offset + (piece.color === "red" ? 0 : 7) + kindIndex[piece.kind]] = 1;
-      if (ownColor) {
-        channels[offset + 16] = countPublicAttackers(state.board, { r, c }, ownColor) > 0 ? 1 : 0;
-        channels[offset + 17] = countPublicAttackers(state.board, { r, c }, enemyColor) > 0 ? 1 : 0;
-        channels[offset + 18] = countPublicSupporters(state.board, { r, c }, ownColor) > 0 ? 1 : 0;
-        channels[offset + 19] = countPublicSupporters(state.board, { r, c }, enemyColor) > 0 ? 1 : 0;
-      }
-      channels[offset + 20] = activeCombo && activeCombo.r === r && activeCombo.c === c ? 1 : 0;
-      channels[offset + 21] = lastEvent && lastEvent.source && lastEvent.source.r === r && lastEvent.source.c === c ? 1 : 0;
-      channels[offset + 22] = lastEvent && lastEvent.destination && lastEvent.destination.r === r && lastEvent.destination.c === c ? 1 : 0;
-      channels[offset + 23] = r / 3;
-      channels[offset + 24] = c / 7;
-    }
-  }
-
-  const unseen = getUnseenPool(state.board, state.captured);
-  const sideOrder = ownColor ? [ownColor, enemyColor] : ["red", "black"];
-  const total = Math.max(1, unseen.total);
-  const belief = sideOrder.flatMap((color) => ["K", "A", "E", "R", "N", "C", "P"].map((kind) => unseen.counts[color][kind] / total));
-  const turnEvents = state.turnActions.map((event) => toLearningEvent(event, actor, false));
-  const historyEvents = state.turnHistory.flatMap((turn) => turn.actions.map((event, index) =>
-    toLearningEvent(event, actor, index === turn.actions.length - 1)
-  )).slice(-32);
-  return {
-    boardChannels: Array.from(channels),
-    belief,
-    turnEvents,
-    historyEvents,
-    ownActor: actor,
-    comboActive: Boolean(activeCombo),
-    comboIndex: activeCombo ? activeCombo.r * COLS + activeCombo.c : -1,
-  };
-}
-
-function toLearningEvent(event, actor, turnBoundary) {
-  const mover = event.source && state.board[event.source.r] ? state.board[event.source.r][event.source.c] : null;
-  let revealSide = null;
-  if (event.revealedColor && state.playerColor[actor]) revealSide = event.revealedColor === state.playerColor[actor] ? "own" : "opponent";
-  return {
-    actor: event.actor,
-    kind: event.kind,
-    action: event.action ? [...event.action] : null,
-    source: event.source ? { ...event.source } : null,
-    destination: event.destination ? { ...event.destination } : null,
-    moverKind: event.moverKind || (mover && mover.faceUp ? mover.kind : null),
-    successCapture: Boolean(event.successCapture),
-    revealSide,
-    turnBoundary,
-  };
-}
-
-function generateLearningLegalActions(actor, comboPos = null) {
+function generateLegalActions(actor, comboPos = null) {
   if (!state) return [];
   const color = state.playerColor[actor];
-  if (!color) {
-    return generateActions(state.board, "red", {
-      includeFlips: true,
-      includeMoves: false,
-      includeCaptures: false,
-      includeDarkCaptures: false,
-    });
-  }
-
-  const activeCombo = comboPos || (
-    state.combo.active && state.currentPlayer === actor
-      ? { r: state.combo.r, c: state.combo.c }
-      : null
-  );
-  if (activeCombo) {
-    return [
-      ["stop"],
-      ...generateCaptureActionsFrom(state.board, color, activeCombo, {
-        includeDark: isComboRuleEnabled(),
-      }),
-    ];
-  }
-
-  return generateAllowedOpeningActions(state.board, actor, color);
+  if (!color) return generateActions(state.board, "red", {
+    includeFlips:true, includeMoves:false, includeCaptures:false, includeDarkCaptures:false,
+  });
+  const activeCombo = comboPos || (state.combo.active && state.currentPlayer === actor ? {r:state.combo.r,c:state.combo.c} : null);
+  if (activeCombo) return [["stop"], ...generateCaptureActionsFrom(state.board,color,activeCombo,{includeDark:isComboRuleEnabled()})];
+  return generateAllowedOpeningActions(state.board,actor,color);
 }
-
-function generateLearningCandidates(actor, comboPos = null) {
-  const analysisContext = createLearningAnalysisContext(actor, comboPos);
-  return generateLearningLegalActions(actor, comboPos).map((action) => buildLearningCandidate(actor, action, analysisContext));
-}
-
-function createLearningAnalysisContext(actor, comboPos = null) {
-  const color = state.playerColor[actor];
-  return {
-    color,
-    enemy: color ? opponentColor(color) : null,
-    before: color ? summarizePublicBoard(state.board, color) : null,
-    unseen: getUnseenPool(state.board, state.captured),
-    comboPos: comboPos || (
-      state.combo.active && state.currentPlayer === actor
-        ? { r: state.combo.r, c: state.combo.c }
-        : null
-    ),
-  };
-}
-
-function buildLearningCandidate(actor, action, analysisContext = null) {
-  const source = actionSource(action);
-  const destination = actionDestination(action);
-  const mover = source ? state.board[source.r][source.c] : null;
-  const target = destination ? state.board[destination.r][destination.c] : null;
-  return {
-    action: [...action],
-    moverKind: mover && mover.faceUp ? mover.kind : null,
-    targetKind: target && target.faceUp ? target.kind : null,
-    targetHidden: Boolean(target && !target.faceUp),
-    consequence: analyzeLearningCandidate(actor, action, analysisContext || createLearningAnalysisContext(actor)),
-  };
-}
-
-function analyzeLearningCandidate(actor, action, analysisContext) {
-  const color = analysisContext.color;
-  const enemy = analysisContext.enemy;
-  const vector = new Float32Array(24);
-  if (!color) return Array.from(vector);
-  const source = actionSource(action);
-  const destination = actionDestination(action);
-  const before = analysisContext.before;
-  const branches = learningActionBranches(action, color, analysisContext);
-  for (const branch of branches) {
-    const weight = branch.probability;
-    const after = summarizePublicBoard(branch.board, color);
-    const nextActions = branch.successCapture && branch.finalPos && isComboRuleEnabled()
-      ? generateCaptureActionsFrom(branch.board, color, branch.finalPos, { includeDark: true })
-      : [];
-    const turnEnds = action[0] === "stop" || !branch.successCapture || nextActions.length === 0;
-    const immediateReplies = turnEnds && enemy
-      ? generateActions(branch.board, enemy, { includeFlips: false, includeMoves: false, includeCaptures: true, includeDarkCaptures: false })
-      : [];
-    const finalPiece = branch.finalPos ? branch.board[branch.finalPos.r][branch.finalPos.c] : null;
-    const finalLoss = finalPiece && immediateReplies.some((reply) => reply[3] === branch.finalPos.r && reply[4] === branch.finalPos.c)
-      ? SEARCH_VALUE[finalPiece.kind] : 0;
-    vector[0] += weight * (branch.successCapture ? 1 : 0);
-    vector[1] += weight * (action[0] === "darkCapture" && !branch.successCapture ? 1 : 0);
-    vector[2] += weight * branch.capturedValue / 1000;
-    vector[3] += weight * finalLoss / 1000;
-    vector[4] += weight * (branch.finalPos ? branch.finalPos.r / 3 : 0);
-    vector[5] += weight * (branch.finalPos ? branch.finalPos.c / 7 : 0);
-    vector[6] += weight * after.ownAttackCount / 16;
-    vector[7] += weight * (branch.finalPos ? countPublicSupporters(branch.board, branch.finalPos, color) / 8 : 0);
-    vector[8] += weight * (finalLoss > 0 ? 1 : 0);
-    vector[9] += weight * nextActions.filter((candidate) => candidate[0] === "capture").length / 16;
-    vector[10] += weight * nextActions.filter((candidate) => candidate[0] === "darkCapture").length / 16;
-    vector[11] += weight * (nextActions.length > 0 ? 1 : 0);
-    vector[12] += weight * (after.ownMobility - before.ownMobility) / 32;
-    vector[13] += weight * (after.enemyMobility - before.enemyMobility) / 32;
-    vector[14] += weight * (after.ownCannonLines - before.ownCannonLines) / 16;
-    vector[15] += weight * (after.enemyCannonLines - before.enemyCannonLines) / 16;
-    vector[16] += weight * (after.ownAttackCount - before.ownAttackCount) / 16;
-    vector[17] += weight * (after.ownProtection - before.ownProtection) / 16;
-    vector[18] += weight * (after.enemyAttackCount - before.enemyAttackCount) / 16;
-    vector[19] += weight * (branch.capturedValue - finalLoss) / 1000;
-    vector[20] = 0;
-    vector[21] += weight * learningTerminalValue(branch.board, color);
-    vector[22] += weight * learningRepetitionDelta(branch.board, enemy);
-    vector[23] += weight * (action[0] === "capture" ? 1 : 0);
-  }
-  return Array.from(vector);
-}
-
-function learningActionBranches(action, color, analysisContext = null) {
-  const source = actionSource(action);
-  const destination = actionDestination(action);
-  const branches = [];
-  if (action[0] === "stop") return [{
-    probability: 1,
-    board: cloneBoard(state.board),
-    successCapture: false,
-    capturedValue: 0,
-    finalPos: source || (analysisContext && analysisContext.comboPos) || (state.combo.active ? { r: state.combo.r, c: state.combo.c } : null),
-  }];
-  if (action[0] === "darkCapture") {
-    const unseen = analysisContext && analysisContext.unseen
-      ? analysisContext.unseen
-      : getUnseenPool(state.board, state.captured);
-    const total = Math.max(1, unseen.total);
-    const original = state.board[destination.r][destination.c];
-    for (const outcomeColor of ["red", "black"]) {
-      for (const kind of ["K", "A", "E", "R", "N", "C", "P"]) {
-        const count = unseen.counts[outcomeColor][kind];
-        if (!count) continue;
-        const board = cloneBoard(state.board);
-        board[destination.r][destination.c] = { ...(original || {}), color: outcomeColor, kind, faceUp: true, id: "belief-piece" };
-        const successCapture = canCapture(board, source, destination);
-        let capturedValue = 0;
-        let finalPos = source;
-        if (successCapture) {
-          capturedValue = SEARCH_VALUE[kind];
-          board[destination.r][destination.c] = board[source.r][source.c];
-          board[source.r][source.c] = null;
-          finalPos = destination;
-        }
-        branches.push({ probability: count / total, board, successCapture, capturedValue, finalPos });
-      }
-    }
-    return branches.length ? branches : [{ probability: 1, board: cloneBoard(state.board), successCapture: false, capturedValue: 0, finalPos: source }];
-  }
-  const board = cloneBoard(state.board);
-  const target = destination ? board[destination.r][destination.c] : null;
-  const result = applyAction(board, action);
-  return [{
-    probability: 1,
-    board,
-    successCapture: Boolean(result.successCapture),
-    capturedValue: result.successCapture && target ? SEARCH_VALUE[target.kind] : 0,
-    finalPos: result.lastMove || destination || source,
-  }];
-}
-
-function summarizePublicBoard(board, color) {
-  const enemy = opponentColor(color);
-  const ownActions = generateActions(board, color, { includeFlips: false, includeMoves: true, includeCaptures: true, includeDarkCaptures: false });
-  const enemyActions = generateActions(board, enemy, { includeFlips: false, includeMoves: true, includeCaptures: true, includeDarkCaptures: false });
-  let ownProtection = 0;
-  let ownCannonLines = 0;
-  let enemyCannonLines = 0;
-  for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
-    const piece = board[r][c];
-    if (!piece || !piece.faceUp) continue;
-    if (piece.color === color) ownProtection += countPublicSupporters(board, { r, c }, color);
-    if (piece.kind === "C") {
-      const lines = generateCaptureActionsFrom(board, piece.color, { r, c }, { includeDark: true }).length;
-      if (piece.color === color) ownCannonLines += lines;
-      else enemyCannonLines += lines;
-    }
-  }
-  return {
-    ownMobility: ownActions.length,
-    enemyMobility: enemyActions.length,
-    ownAttackCount: ownActions.filter((action) => action[0] === "capture").length,
-    enemyAttackCount: enemyActions.filter((action) => action[0] === "capture").length,
-    ownProtection,
-    ownCannonLines,
-    enemyCannonLines,
-  };
-}
-
-function countPublicAttackers(board, destination, color) {
-  const target = board[destination.r] ? board[destination.r][destination.c] : null;
-  if (!target || !target.faceUp || target.color === color) return 0;
-  let count = 0;
-  for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
-    const piece = board[r][c];
-    if (piece && piece.faceUp && piece.color === color && canCapture(board, { r, c }, destination)) count += 1;
-  }
-  return count;
-}
-
-function countPublicSupporters(board, destination, color) {
-  const target = board[destination.r] ? board[destination.r][destination.c] : null;
-  if (!target || !target.faceUp || target.color !== color) return 0;
-  return visibleFriendlySupport(board, destination, color);
-}
-
-function learningTerminalValue(board, color) {
-  const winner = checkWinner(board);
-  if (winner === color) return 1;
-  if (winner === opponentColor(color)) return -1;
-  return 0;
-}
-
-function learningRepetitionDelta(board, nextColor) {
-  const key = visiblePositionKey(board, nextColor);
-  return Math.min(1, (state.positionCounts[key] || 0) / REPETITION_LIMIT);
-}
-
-function renderLearningStats(stats = null) {
-  const modelStats = stats || (
-    window.DarkChessLearning
-      ? window.DarkChessLearning.getStats()
-      : null
-  );
-  if (!modelStats || !dom.learningModelStatus) return;
-
-  const statusLabels = {
-    loading: "載入中",
-    "base-ready": "基礎模型已就緒",
-    training: "更新中",
-    ready: "已更新",
-    degraded: "模型可用／儲存待修復",
-    error: "更新失敗",
-  };
-  dom.learningModelStatus.textContent = statusLabels[modelStats.status] || "準備中";
-  dom.learningModelStatus.dataset.status = modelStats.status || "untrained";
-  dom.learningUpdatedAt.textContent = modelStats.updatedAt
-    ? formatLearningDate(modelStats.updatedAt)
-    : "尚無更新";
-  dom.learningGameCount.textContent = `${modelStats.learnedGames || 0} 局`;
-  dom.learningGameBreakdown.textContent = `${modelStats.completedGames || 0}／${modelStats.interruptedGames || 0} 局`;
-  dom.learningDecisionCount.textContent = `${modelStats.learnedDecisions || 0} 步`;
-  dom.learningModelSize.textContent = formatLearningBytes(modelStats.modelBytes || 0);
-  dom.learningDataSize.textContent = formatLearningBytes(modelStats.learningDataBytes || 0);
-  dom.learningBaseVersion.textContent = modelStats.baseVersion || "—";
-  dom.learningPersonalVersion.textContent = `v${modelStats.personalVersion || 0}（槽 ${String(modelStats.activeSlot || "a").toUpperCase()}）`;
-  dom.learningApprovalCount.textContent = `${modelStats.approvals || 0} 步`;
-  dom.learningCorrectionCount.textContent = `${modelStats.corrections || 0} 步`;
-  dom.learningDemoCount.textContent = `${modelStats.demonstrations || 0} 步`;
-  dom.learningParamCount.textContent = `${Number(modelStats.modelParams || 0).toLocaleString("zh-TW")} 個`;
-  const metrics = modelStats.metrics || {};
-  dom.learningTop1.textContent = formatLearningRate(metrics.all && metrics.all.top1, metrics.all && metrics.all.count);
-  dom.learningTop3.textContent = formatLearningRate(metrics.all && metrics.all.top3, metrics.all && metrics.all.count);
-  dom.learningRecentTop1.textContent = formatLearningRate(metrics.recent20 && metrics.recent20.top1, metrics.recent20 && metrics.recent20.count);
-  dom.learningComboTop1.textContent = formatLearningRate(metrics.combo && metrics.combo.top1, metrics.combo && metrics.combo.count);
-  dom.learningDarkTop1.textContent = formatLearningRate(metrics.darkCapture && metrics.darkCapture.top1, metrics.darkCapture && metrics.darkCapture.count);
-  dom.learningStopTop1.textContent = formatLearningRate(metrics.stop && metrics.stop.top1, metrics.stop && metrics.stop.count);
-  dom.learningSequenceExact.textContent = `${formatPercent(metrics.sequenceExact || 0)}／前綴 ${formatPercent(metrics.sequencePrefix || 0)}`;
-  dom.learningInferenceTime.textContent = `平均 ${Math.round(modelStats.averageInferenceMs || 0)}／P95 ${Math.round(modelStats.p95InferenceMs || 0)} ms`;
-  dom.learningTrainingInfo.textContent = `${modelStats.lastTrainingRows || 0} 筆／${Math.round(modelStats.lastTrainingMs || 0)} ms`;
-  dom.learningPersistence.textContent = modelStats.status === "degraded"
-    ? `暫時使用基礎模型：${modelStats.error || "學習資料庫無法使用"}`
-    : modelStats.persistenceGranted ? "已取得持久儲存" : "一般網站儲存";
-}
-
-function formatPercent(value) { return `${(Math.max(0, Number(value) || 0) * 100).toFixed(1)}%`; }
-function formatLearningRate(value, count) { return `${formatPercent(value)}（${Number(count) || 0}）`; }
-
-function formatLearningDate(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "尚無更新";
-  return new Intl.DateTimeFormat("zh-TW", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).format(date);
-}
-
-function formatLearningBytes(bytes) {
-  const value = Math.max(0, Math.round(Number(bytes) || 0));
-  if (value < 1024) return `${value.toLocaleString("zh-TW")} B`;
-  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB（${value.toLocaleString("zh-TW")} B）`;
-  return `${(value / (1024 * 1024)).toFixed(2)} MB（${value.toLocaleString("zh-TW")} B）`;
-}
-
-async function exportLearningArchive() {
-  if (!window.DarkChessLearning) return;
-  try {
-    const blob = await window.DarkChessLearning.exportArchive();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `dark-chess-learning-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    showToast("模型與棋譜已匯出");
-  } catch {
-    showToast("匯出失敗");
-  }
-}
-
-async function importLearningArchive(event) {
-  const file = event.target.files && event.target.files[0];
-  event.target.value = "";
-  if (!file || !window.DarkChessLearning) return;
-  try {
-    await window.DarkChessLearning.importArchive(file);
-    renderLearningStats();
-    showToast("模型與棋譜已匯入");
-  } catch {
-    showToast("匯入檔案無法使用");
-  }
-}
-
-async function rollbackLearningModel() {
-  if (!window.DarkChessLearning) return;
-  const restored = await window.DarkChessLearning.rollbackModel();
-  renderLearningStats();
-  showToast(restored ? "已切回上一個模型槽" : "目前沒有可回復的模型槽");
-}
-
 function shuffle(array) {
   for (let i = array.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -746,7 +239,7 @@ function shuffle(array) {
   }
 }
 
-function getButton(r, c) { return dom.board.querySelector(`button[data-r="${r}"][data-c="${c}"]`); }
+function getButton(r, c) { return dom.boardButtons[r * COLS + c]; }
 
 function render() {
   if (!state) return;
@@ -824,25 +317,25 @@ function render() {
 
   dom.humanColorLabel.textContent = colorLabel(state.playerColor[HUMAN]);
   dom.aiColorLabel.textContent = colorLabel(state.playerColor[AI]);
-  dom.turnOrb.textContent = state.turnColor === null ? "先翻" : correctionInput ? "示範" : state.combo.active && state.currentPlayer === HUMAN ? "連吃" : state.currentPlayer === HUMAN ? "您" : "AI";
+  dom.turnOrb.textContent = correctionInput ? "示範" : state.aiThinking && !state.pendingAction && !state.locked ? "思考" : state.turnColor === null ? "先翻" : state.combo.active && state.currentPlayer === HUMAN ? "連吃" : state.currentPlayer === HUMAN ? "您" : "AI";
+  dom.turnOrb.title=state.aiSearchInfo?`AI ${state.aiSearchInfo.elapsedMs} ms／深度 ${state.aiSearchInfo.depth}／${state.aiSearchInfo.nodes} 節點`:"";
   dom.endTurnBtn.classList.toggle("hidden", !(state.combo.active && !state.locked && (correctionInput || (state.currentPlayer === HUMAN && !state.aiThinking))));
   renderGraveyard();
 }
 
 function setMotionVector(element, sourceButton, destinationButton, durationMs) {
   if (!element || !sourceButton || !destinationButton) return;
-  const sourceRect = sourceButton.getBoundingClientRect();
-  const destinationRect = destinationButton.getBoundingClientRect();
-  const fromX = sourceRect.left - destinationRect.left;
-  const fromY = sourceRect.top - destinationRect.top;
-  const toX = -fromX;
-  const toY = -fromY;
+  // offsetLeft/Top are local layout coordinates, unaffected by the rotated/scaled stage.
+  const localCenter = button => ({
+    x: button.parentElement.offsetLeft + button.offsetLeft + button.offsetWidth / 2,
+    y: button.parentElement.offsetTop + button.offsetTop + button.offsetHeight / 2,
+  });
+  const source = localCenter(sourceButton), destination = localCenter(destinationButton);
+  const fromX = source.x - destination.x, fromY = source.y - destination.y;
   element.style.setProperty("--move-from-x", `${fromX}px`);
   element.style.setProperty("--move-from-y", `${fromY}px`);
-  element.style.setProperty("--lunge-x", `${toX * 0.42}px`);
-  element.style.setProperty("--lunge-y", `${toY * 0.42}px`);
-  element.style.setProperty("--lunge-return-x", `${toX * 0.30}px`);
-  element.style.setProperty("--lunge-return-y", `${toY * 0.30}px`);
+  element.style.setProperty("--lunge-x", `${-fromX * 0.42}px`);
+  element.style.setProperty("--lunge-y", `${-fromY * 0.42}px`);
   element.style.setProperty("--motion-duration", `${durationMs}ms`);
 }
 
@@ -948,6 +441,9 @@ function renderGraveyard() {
 }
 
 function fillGraveList(container, pieces) {
+  const graveKey=JSON.stringify([pieces.map(p=>p.id),state.lastCapturedId]);
+  if(container.dataset.graveRenderKey===graveKey)return;
+  container.dataset.graveRenderKey=graveKey;
   container.innerHTML = "";
   container.classList.remove("empty-note");
   const ordered = [...pieces].reverse();
@@ -1027,39 +523,20 @@ function beginCorrectionInput(mode, context, rejectedAction, comboPos) {
 }
 
 async function completeCorrectionInput(action, result) {
-  if (!state || !state.correction || !state.correction.inputMode) return false;
-  const mode = state.correction.inputMode;
-  const context = state.correction.inputContext;
-  const rejectedAction = state.correction.rejectedAction;
-  try {
-    const options = {
-      labelType: mode === "change" ? "correction" : "demonstration",
-      source: mode === "change" ? "change-one-step" : "take-over-turn",
-      rejectedAction: mode === "change" ? rejectedAction : null,
-      turnId: currentLearningTurnId(),
-      combo: state.combo.active,
-      comboStep: state.learningSequenceIndex,
-      sequenceIndex: state.learningSequenceIndex++,
-      phase: learningPhaseLabel(),
-    };
-    const saved = await window.DarkChessLearning.recordChoice(state.learningGame, context, action, options);
-    if (!saved) throw new Error("糾正行動不在完整合法候選中");
-  } catch {
-    showToast("這一步已執行，學習紀錄保存失敗");
-  }
+  if (!state || !state.correction || !state.correction.inputMode || result.invalid) return false;
+  if (action[0] === "stop") recordTurnAction(AI, action, result, {});
   const resolve = state.correction.resolveInput;
   state.correction.resolveInput = null;
   state.correction.inputMode = null;
   state.correction.inputContext = null;
   state.correction.rejectedAction = null;
   state.selected = null;
-  state.combo = { active: false, r: null, c: null };
+  state.combo = {active:false,r:null,c:null};
   hideCorrectionPanel();
   render();
-  if (typeof resolve === "function") resolve({ action: [...action], result });
+  if (typeof resolve === "function") resolve({action:[...action],result});
   return true;
 }
-
 function cancelAiCorrection() {
   if (!state || !state.correction) return;
   if (typeof state.correction.resolveProposal === "function") state.correction.resolveProposal("cancel");
@@ -1073,160 +550,67 @@ function cancelAiCorrection() {
 }
 
 function createWorkerStateSnapshot() {
+  // Hidden identity, color, kind, and ID never cross the worker boundary.
   return {
-    board: cloneBoard(state.board),
-    turnColor: state.turnColor,
-    playerColor: { ...state.playerColor },
-    currentPlayer: state.currentPlayer,
-    comboRule: state.comboRule,
-    combo: { ...state.combo },
-    captured: state.captured.map((piece) => ({ ...piece })),
-    turnActions: state.turnActions.map((row) => ({
-      ...row,
-      action: Array.isArray(row.action) ? [...row.action] : null,
-      source: row.source ? { ...row.source } : null,
-      destination: row.destination ? { ...row.destination } : null,
-    })),
-    turnHistory: state.turnHistory.map((turn) => ({
-      ...turn,
-      from: turn.from ? { ...turn.from } : null,
-      to: turn.to ? { ...turn.to } : null,
-      chaseTargetIds: Array.isArray(turn.chaseTargetIds) ? [...turn.chaseTargetIds] : [],
-      actions: Array.isArray(turn.actions) ? turn.actions.map((row) => ({
-        ...row,
-        action: Array.isArray(row.action) ? [...row.action] : null,
-        source: row.source ? { ...row.source } : null,
-        destination: row.destination ? { ...row.destination } : null,
-      })) : [],
-    })),
-    positionHistory: [...state.positionHistory],
-    positionCounts: { ...state.positionCounts },
-    completedTurns: state.completedTurns,
-    atomicPly: state.atomicPly,
+    board:state.board.map(row=>row.map(p=>!p?null:p.faceUp?{faceUp:true,color:p.color,kind:p.kind}:{faceUp:false})),
+    playerColor:{...state.playerColor}, comboRule:state.comboRule,
+    captured:state.captured.map(p=>({color:p.color,kind:p.kind,faceUp:true})),
   };
 }
-
-async function importPytorchOnnxModel(event) {
-  const file = event.target.files && event.target.files[0];
-  event.target.value = "";
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".onnx")) {
-    showToast("請選擇由 final_model.pt 匯出的 .onnx 模型");
-    return;
-  }
-  try {
-    const bytes = await file.arrayBuffer();
-    const result = await requestWorkerMessage({ type: "load-onnx-model", name: file.name, bytes }, [bytes]);
-    if (dom.pytorchModelStatus) dom.pytorchModelStatus.textContent = `已載入 ${file.name}（${formatLearningBytes(file.size)}）`;
-    showToast(result && result.message ? result.message : "GPU 訓練模型已載入");
-  } catch (error) {
-    if (dom.pytorchModelStatus) dom.pytorchModelStatus.textContent = "模型載入失敗";
-    showToast(error instanceof Error ? error.message : String(error));
-  }
-}
-
 function ensureAiWorker() {
   if (aiWorker || typeof Worker !== "function") return aiWorker;
   try {
-    aiWorker = new Worker(`./ai-worker.js?v=${APP_VERSION}`);
-    aiWorker.addEventListener("message", (event) => {
-      const message = event.data || {};
-      if (message.type === "worker-load-error") {
-        console.error("AI worker model failed to load.", message.error || "unknown error");
-        recycleAiWorker();
-        return;
-      }
-      if (message.type === "model-status") {
-        if (dom.pytorchModelStatus) dom.pytorchModelStatus.textContent = message.message || "使用內建棋力";
-        if (message.status === "error") console.error("GPU training model failed to load.", message.error || "unknown error");
-        return;
-      }
-      if (!["result", "prepared", "evaluated", "model-loaded", "error"].includes(message.type)) return;
-      const pending = aiWorkerRequests.get(message.id);
-      if (!pending) return;
-      aiWorkerRequests.delete(message.id);
-      if (message.type === "error") {
-        pending.reject(new Error(message.error || "AI worker failed"));
-        return;
-      }
-      if (message.type === "result") pending.resolve(message.choice);
-      else if (message.type === "prepared") pending.resolve(message.prepared);
-      else if (message.type === "model-loaded") pending.resolve(message.result);
-      else pending.resolve(message.context);
+    const worker = new Worker(`./ai-worker.js?v=${APP_VERSION}`);
+    aiWorker = worker;
+    worker.addEventListener("message", event=>{
+      if (aiWorker !== worker) return;
+      const m=event.data||{}, pending=aiWorkerRequests.get(m.id);
+      if (!pending || !["result","error"].includes(m.type)) return;
+      aiWorkerRequests.delete(m.id); window.clearTimeout(pending.timer);
+      pending.resolve(m.type==="result"?m.choice:null);
     });
-    aiWorker.addEventListener("error", (error) => {
-      console.error("AI worker failed.", error);
-      recycleAiWorker();
-    });
-  } catch (error) {
-    console.error("Unable to create AI worker.", error);
-    aiWorker = null;
-  }
+    worker.addEventListener("error",()=>{if(aiWorker===worker)recycleAiWorker();});
+    worker.addEventListener("messageerror",()=>{if(aiWorker===worker)recycleAiWorker();});
+  } catch(error) { console.warn("AI Worker unavailable",error);aiWorker=null; }
   return aiWorker;
 }
-
 function recycleAiWorker() {
-  if (aiWorker) aiWorker.terminate();
-  aiWorker = null;
-  for (const pending of aiWorkerRequests.values()) {
-    pending.resolve(null);
-  }
+  if(aiWorker)aiWorker.terminate();aiWorker=null;
+  for(const p of aiWorkerRequests.values()){window.clearTimeout(p.timer);p.resolve(null);}
   aiWorkerRequests.clear();
 }
-
-function requestWorkerMessage(payload, transfer = []) {
-  const worker = ensureAiWorker();
-  if (!worker) return Promise.reject(new Error("此瀏覽器無法建立 AI 背景執行緒"));
-  const id = ++aiWorkerRequestId;
-  return new Promise((resolve, reject) => {
-    aiWorkerRequests.set(id, { resolve, reject });
-    try {
-      worker.postMessage({ ...payload, id }, transfer);
-    } catch (error) {
-      console.error("Unable to send the AI position to the worker.", error);
-      aiWorkerRequests.delete(id);
-      reject(error);
-    }
+function requestWorkerMessage(payload) {
+  const worker=ensureAiWorker();if(!worker)return Promise.resolve(null);
+  const id=++aiWorkerRequestId;
+  return new Promise(resolve=>{
+    const timer=window.setTimeout(()=>{if(aiWorker===worker)recycleAiWorker();},payload.options.ms+900);
+    aiWorkerRequests.set(id,{resolve,timer});
+    try{worker.postMessage({...payload,id});}catch(error){recycleAiWorker();}
   });
 }
-
-function currentLearningInferenceSnapshot() {
-  return window.DarkChessLearning && typeof window.DarkChessLearning.getInferenceSnapshot === "function"
-    ? window.DarkChessLearning.getInferenceSnapshot()
-    : null;
+function tacticalOptions(comboPos) {
+  const d=DIFFICULTIES[loadDifficulty()];
+  return {ms:comboPos?d.comboThinkMs:d.thinkMs,depth:d.maxDepth,rootLimit:d.rootLimit,beam:d.beam,maxNodes:d.maxNodes};
 }
-
-async function requestAiWorkerDecision(comboPos) {
-  if (!state) return Promise.resolve(null);
-  if (window.DarkChessLearning && typeof window.DarkChessLearning.init === "function") {
-    await window.DarkChessLearning.init();
+async function chooseTacticalAiAction(comboPos=null, forceFallback=false) {
+  if(!state)return null;
+  const game=state,epoch=aiRunId,started=nowMs();
+  const legal=generateLegalActions(AI,comboPos).map(action=>({action,penalty:action[0]==="move"?evaluateAiOpeningPolicy(state.board,action,state.playerColor[AI],state.playerColor[HUMAN]).penalty:0}));
+  if(!legal.length)return null;
+  const snapshot=createWorkerStateSnapshot(),options=tacticalOptions(comboPos);
+  let choice=forceFallback?null:await requestWorkerMessage({type:"think",snapshot,legal,comboPos,options});
+  if(state!==game||aiRunId!==epoch)return null;
+  const valid=c=>c&&Array.isArray(c.action)&&legal.some(row=>sameAction(row.action,c.action));
+  let fallback=false;
+  if(!valid(choice)) {
+    fallback=true;
+    // Small, bounded search only if the Worker is unavailable or times out.
+    choice=DarkChessAI.choose(snapshot,legal,comboPos,{ms:45,depth:2,rootLimit:8,beam:5,maxNodes:3000});
   }
-  return requestWorkerMessage({
-    type: "think",
-    snapshot: createWorkerStateSnapshot(),
-    comboPos: comboPos ? { ...comboPos } : null,
-    learningSnapshot: currentLearningInferenceSnapshot(),
-  });
+  if(!valid(choice))return null;
+  state.aiSearchInfo={engine:"tactical-expectimax",elapsedMs:Math.round(nowMs()-started),depth:choice.depth,nodes:choice.nodes,candidates:legal.length,fallback};
+  return choice;
 }
-
-function requestWorkerPositionPreparation(snapshot, actor, comboPos) {
-  return requestWorkerMessage({
-    type: "prepare",
-    snapshot,
-    actor,
-    comboPos: comboPos ? { ...comboPos } : null,
-  });
-}
-
-function requestWorkerEvaluation(observation, candidates, learningSnapshot = null) {
-  return requestWorkerMessage({
-    type: "evaluate",
-    observation,
-    candidates,
-    learningSnapshot: learningSnapshot || currentLearningInferenceSnapshot(),
-  });
-}
-
 async function onCellClick(r, c) {
   const correctionInput = isCorrectionInputActive();
   if (!state || state.locked || (state.aiThinking && !correctionInput) || (state.currentPlayer === AI && !correctionInput)) return;
@@ -1297,6 +681,7 @@ async function tryMoveOrCapture(src, dst, actor = HUMAN) {
       return;
     }
     const result = await performVisibleAction(action, actor);
+    if (result.invalid) return;
     if (actor === AI && isCorrectionInputActive()) await completeCorrectionInput(action, result);
     else afterHumanAction(result);
     return;
@@ -1310,6 +695,7 @@ async function tryMoveOrCapture(src, dst, actor = HUMAN) {
     }
     const action = ["darkCapture", src.r, src.c, dst.r, dst.c];
     const result = await performVisibleAction(action, actor);
+    if (result.invalid) return;
     if (actor === AI && isCorrectionInputActive()) await completeCorrectionInput(action, result);
     else afterHumanAction(result);
     return;
@@ -1319,6 +705,7 @@ async function tryMoveOrCapture(src, dst, actor = HUMAN) {
   if (!canCapture(state.board, src, dst)) { showToast("這顆棋不能這樣吃。"); return; }
   const action = ["capture", src.r, src.c, dst.r, dst.c];
   const result = await performVisibleAction(action, actor);
+  if (result.invalid) return;
   if (actor === AI && isCorrectionInputActive()) await completeCorrectionInput(action, result);
   else afterHumanAction(result);
 }
@@ -1351,19 +738,14 @@ function endTurn() {
   const finishedPlayer = state.currentPlayer;
   const nextPlayer = finishedPlayer === HUMAN ? AI : HUMAN;
   const nextColor = state.playerColor[nextPlayer];
-  persistCurrentLearningTurn(false);
   finalizeTurnHistory(finishedPlayer, nextColor);
-  state.learningTurnNumber += 1;
-  state.learningSequenceIndex = 0;
 
   state.currentPlayer = nextPlayer;
   state.turnColor = nextColor;
-  render();
 
   if (!hasAnyAllowedOpeningAction(state.board, state.currentPlayer, state.turnColor)) {
     const winnerPlayer = state.currentPlayer === HUMAN ? AI : HUMAN;
     state.locked = true;
-    finishCurrentLearningGame("completed", winnerPlayer === HUMAN ? "human_win" : "ai_win");
     render();
     if (state.currentPlayer === HUMAN && hasAnyAction(state.board, state.turnColor)) {
       showToast("禁止長追");
@@ -1376,7 +758,7 @@ function endTurn() {
 
   if (state.currentPlayer === AI) {
     state.aiThinking = true;
-    setStatus("AI 正在模仿您的棋路", "");
+    setStatus("AI 正在思考", "");
     render();
     scheduleAiMove();
   } else {
@@ -1387,275 +769,145 @@ function endTurn() {
 }
 
 function scheduleAiMove() {
-  window.setTimeout(() => {
-    void aiMove().catch(recoverAiMoveFailure);
-  }, 40);
+  const game=state,epoch=aiRunId;
+  window.setTimeout(()=>{
+    if(state!==game||aiRunId!==epoch||!state.aiThinking||state.currentPlayer!==AI)return;
+    void aiMove().catch(error=>{if(state===game&&state.aiThinking)void recoverAiMoveFailure(error);});
+  },40);
 }
-
 async function recoverAiMoveFailure(error) {
-  console.error("AI turn failed; recovering the turn.", error);
-  if (!state || state.currentPlayer !== AI) return;
-  const recoveryRunId = aiRunId + 1;
-  aiRunId = recoveryRunId;
-  cancelAiCorrection();
-  state.locked = false;
-  state.pendingAction = null;
-  state.animation = null;
-  state.aiThinking = true;
-
-  try {
-    const alreadyMoved = state.turnActions.some((event) => event && event.actor === AI);
-    if (!alreadyMoved) {
-      recycleAiWorker();
-      const choice = await chooseLearnedAiAction();
-      if (!choice || !choice.action || !isAiRunActive(recoveryRunId)) return;
-      const result = await performVisibleAction(choice.action, AI, {
-        runId: recoveryRunId,
-      });
-      const winner = checkWinner(state.board);
-      if (winner !== null) {
-        state.aiThinking = false;
-        render();
-        showWinner(winner);
-        return;
-      }
-      if (result.invalid) throw new Error("AI 復原行動無效");
+  console.error("AI turn failed",error);
+  if(!state||state.currentPlayer!==AI)return;
+  const game=state,runId=++aiRunId;
+  cancelAiCorrection();recycleAiWorker();
+  state.locked=false;state.pendingAction=null;state.animation=null;state.aiThinking=true;
+  try{
+    if(!state.turnActions.some(event=>event&&event.actor===AI)){
+      const choice=await chooseTacticalAiAction(null,true);
+      if(!isAiRunActive(runId)||state!==game)return;
+      if(!choice){state.aiThinking=false;showWinner(state.playerColor[HUMAN]);return;}
+      const result=await performVisibleAction(choice.action,AI,{runId});
+      if(!isAiRunActive(runId)||state!==game)return;
+      if(result.invalid)throw new Error("AI recovery action invalid");
+      const winner=checkWinner(state.board);if(winner!==null){state.aiThinking=false;showWinner(winner);return;}
     }
-  } catch (recoveryError) {
-    console.error("AI turn recovery failed.", recoveryError);
-    state.locked = false;
-    state.pendingAction = null;
-    state.aiThinking = false;
-    setStatus("AI 背景模型載入失敗", "可返回首頁或重新開始");
-    showToast("AI 背景模型載入失敗，未使用簡化行動");
-    render();
-    return;
+    if(state!==game||!isAiRunActive(runId))return;
+    state.locked=false;state.pendingAction=null;state.aiThinking=false;endTurn();
+  }catch(recoveryError){
+    if(state!==game||aiRunId!==runId)return;
+    console.error("AI recovery failed",recoveryError);
+    state.locked=false;state.aiThinking=false;state.pendingAction=null;
+    showToast("AI 行動發生錯誤，請重新開始");render();
   }
-
-  state.locked = false;
-  state.pendingAction = null;
-  state.aiThinking = false;
-  endTurn();
 }
-
 async function aiMove() {
-  if (!state) return;
-  const runId = aiRunId + 1;
-  aiRunId = runId;
-  let comboPos = null;
-  let takeOver = false;
-  let guard = 0;
-
-  while (guard < MAX_COMBO_STEPS + 1) {
-    guard += 1;
-    let choice = null;
-    let action = null;
-    let result = null;
-
-    if (takeOver) {
-      const takeoverChoice = await chooseLearnedAiAction(comboPos);
-      if (!isAiRunActive(runId)) return;
-      if (!takeoverChoice || !takeoverChoice.action) break;
-      const context = takeoverChoice.context;
-      const demonstrated = await beginCorrectionInput("takeover", context, null, comboPos);
-      if (!isAiRunActive(runId) || demonstrated.cancelled) return;
-      action = demonstrated.action;
-      result = demonstrated.result;
-    } else {
-      choice = await chooseLearnedAiAction(comboPos);
-      if (!isAiRunActive(runId)) return;
-      if (!choice || !choice.action) throw new Error("AI 模型沒有回傳行動");
-      action = choice.action;
-
-      const isInitialFlip = state.turnColor === null && action[0] === "flip";
-      if (loadCorrectionMode() && !isInitialFlip) {
-        const response = await requestAiCorrection(choice, comboPos);
-        if (!isAiRunActive(runId) || response === "cancel") return;
-        if (response === "approve") {
-          await window.DarkChessLearning.recordChoice(state.learningGame, choice.context, action, {
-            labelType: "approval",
-            source: "approved-ai-proposal",
-            turnId: currentLearningTurnId(),
-            combo: Boolean(comboPos),
-            comboStep: state.learningSequenceIndex,
-            sequenceIndex: state.learningSequenceIndex++,
-            phase: learningPhaseLabel(),
-          });
-        } else {
-          takeOver = response === "takeover";
-          const demonstrated = await beginCorrectionInput(
-            takeOver ? "takeover" : "change",
-            choice.context,
-            takeOver ? null : action,
-            comboPos
-          );
-          if (!isAiRunActive(runId) || demonstrated.cancelled) return;
-          action = demonstrated.action;
-          result = demonstrated.result;
+  if(!state)return;
+  const runId=++aiRunId;
+  let comboPos=null,takeOver=false,guard=0;
+  while(guard++<MAX_COMBO_STEPS+1){
+    let action,result=null;
+    if(takeOver){
+      const demonstrated=await beginCorrectionInput("takeover",null,null,comboPos);
+      if(!isAiRunActive(runId)||demonstrated.cancelled)return;
+      action=demonstrated.action;result=demonstrated.result;
+    }else{
+      const choice=await chooseTacticalAiAction(comboPos);
+      if(!isAiRunActive(runId))return;
+      if(!choice)throw new Error("AI 沒有回傳合法行動");
+      action=choice.action;
+      const initialFlip=state.turnColor===null&&action[0]==="flip";
+      if(loadCorrectionMode()&&!initialFlip){
+        const response=await requestAiCorrection(choice,comboPos);
+        if(!isAiRunActive(runId)||response==="cancel")return;
+        if(response!=="approve"){
+          takeOver=response==="takeover";
+          const demonstrated=await beginCorrectionInput(takeOver?"takeover":"change",null,takeOver?null:action,comboPos);
+          if(!isAiRunActive(runId)||demonstrated.cancelled)return;
+          action=demonstrated.action;result=demonstrated.result;
         }
       }
-
-      if (!result && action[0] === "stop") {
-        result = { type: "stop", successCapture: false, captured: null, lastMove: null, invalid: false };
-        recordTurnAction(AI, action, result, {});
-      } else if (!result) {
-        result = await performVisibleAction(action, AI, {
-          runId,
-          combo: Boolean(comboPos),
-        });
-      }
+      if(!result&&action[0]==="stop"){
+        result={type:"stop",successCapture:false,captured:null,lastMove:null,invalid:false};
+        recordTurnAction(AI,action,result,{});
+      }else if(!result){result=await performVisibleAction(action,AI,{runId,combo:Boolean(comboPos)});}
     }
-
-    if (!isAiRunActive(runId)) return;
-    const winner = checkWinner(state.board);
-    if (winner !== null) { state.aiThinking = false; state.pendingAction = null; render(); showWinner(winner); return; }
-    if (action[0] === "stop") break;
-    if (!isComboRuleEnabled() || !result.successCapture || !result.lastMove) break;
-    comboPos = { r: result.lastMove.r, c: result.lastMove.c };
-    if (!hasCaptureOpportunityFrom(state.board, state.playerColor[AI], comboPos, { includeDark: true })) break;
+    if(!isAiRunActive(runId))return;
+    if(!result||result.invalid)throw new Error("AI 行動無效");
+    const winner=checkWinner(state.board);
+    if(winner!==null){state.aiThinking=false;state.pendingAction=null;render();showWinner(winner);return;}
+    if(action[0]==="stop"||!isComboRuleEnabled()||!result.successCapture||!result.lastMove)break;
+    comboPos={r:result.lastMove.r,c:result.lastMove.c};
+    if(!hasCaptureOpportunityFrom(state.board,state.playerColor[AI],comboPos,{includeDark:true}))break;
   }
-
-  state.pendingAction = null;
-  state.aiThinking = false;
-  state.correction.takeOver = false;
-  endTurn();
+  if(!isAiRunActive(runId))return;
+  state.pendingAction=null;state.aiThinking=false;state.correction.takeOver=false;endTurn();
 }
-
-async function chooseLearnedAiAction(comboPos = null) {
-  if (!state) return null;
-  const startedAt = nowMs();
-  const legalActions = generateLearningLegalActions(AI, comboPos);
-  if (legalActions.length === 0) return null;
-  const choice = await requestAiWorkerDecision(comboPos);
-  const validChoice = choice && Array.isArray(choice.action)
-    && legalActions.some((action) => sameAction(action, choice.action));
-  if (!validChoice) throw new Error("AI 背景模型回傳了不合法行動");
-
-  state.aiSearchInfo = {
-    engine: "tactical-imitation-v2-exact-worker",
-    elapsedMs: Math.round(nowMs() - startedAt),
-    learnedGames: window.DarkChessLearning ? window.DarkChessLearning.getStats().learnedGames : 0,
-    learnedDecisions: window.DarkChessLearning ? window.DarkChessLearning.getStats().learnedDecisions : 0,
-    confidence: choice.confidence,
-    candidates: choice.context.candidates.length,
-  };
-  choice.totalElapsedMs = nowMs() - startedAt;
-  return choice;
-}
-
 function isAiRunActive(runId) { return Boolean(state && state.aiThinking && state.currentPlayer === AI && runId === aiRunId); }
 
-async function performVisibleAction(action, actor, options = {}) {
-  if (!state || !action) return { invalid: true, successCapture: false, captured: null, lastMove: null, type: "invalid" };
-  if (actor === HUMAN) recordHumanLearningDecision(action);
-  const historyMeta = captureActionHistoryMeta(state.board, action);
-  state.locked = true;
-  state.pendingAction = action;
-  state.actionViz = buildActionViz(actor, action, null, "preview");
-  state.actionViz.pulse = true;
-  render();
-  if (actor === AI && options.runId && !isAiRunActive(options.runId)) return { invalid: true, successCapture: false, captured: null, lastMove: null, type: "cancelled" };
-
-  if (action[0] === "darkCapture") {
-    const result = await performVisibleDarkCapture(action, actor, options);
-    recordTurnAction(actor, action, result, historyMeta);
-    state.pendingAction = null;
-    state.locked = false;
-    render();
-    state.lastCapturedId = null;
-    return result;
-  }
-
-  const result = applyAction(state.board, action);
-  if (action[0] === "flip" && state.turnColor === null) {
-    const [, r, c] = action;
-    const flippedPiece = state.board[r][c];
-    if (flippedPiece) {
-      const opponentActor = actor === HUMAN ? AI : HUMAN;
-      state.playerColor[actor] = flippedPiece.color;
-      state.playerColor[opponentActor] = opponentColor(flippedPiece.color);
-      state.turnColor = flippedPiece.color;
+function cancelledAction(){return {type:"cancelled",invalid:true,successCapture:false,captured:null,lastMove:null};}
+async function performVisibleAction(action,actor,options={}) {
+  if(!state||!action)return cancelledAction();
+  const game=state,epoch=aiRunId;
+  const active=()=>state===game&&aiRunId===epoch&&(!options.runId||isAiRunActive(options.runId));
+  if(!active())return cancelledAction();
+  const historyMeta=captureActionHistoryMeta(state.board,action);
+  state.locked=true;state.pendingAction=action;
+  state.actionViz=buildActionViz(actor,action,null,"preview");state.actionViz.pulse=true;
+  let result;
+  if(action[0]==="darkCapture"){
+    result=await performVisibleDarkCapture(action,actor,active);
+    if(!active())return cancelledAction();
+    recordTurnAction(actor,action,result,historyMeta);
+  }else{
+    result=applyAction(state.board,action);
+    if(action[0]==="flip"&&state.turnColor===null){
+      const [,r,c]=action,flipped=state.board[r][c];
+      if(flipped){const other=actor===HUMAN?AI:HUMAN;state.playerColor[actor]=flipped.color;state.playerColor[other]=opponentColor(flipped.color);state.turnColor=flipped.color;}
     }
+    if(result.captured){const captured={...result.captured,faceUp:true};state.captured.push(captured);state.lastCapturedId=captured.id||null;result.captured=captured;}
+    state.lastMove=result.lastMove?{kind:action[0],...result.lastMove}:actionDestination(action);
+    recordTurnAction(actor,action,result,historyMeta);
+    state.actionViz=buildActionViz(actor,action,result,"done");
+    await playAnimation(action,result);
+    if(!active())return cancelledAction();
   }
-  if (result.captured) {
-    const captured = { ...result.captured, faceUp: true };
-    state.captured.push(captured);
-    state.lastCapturedId = captured.id || null;
-    result.captured = captured;
-  }
-  state.lastMove = result.lastMove ? { kind: action[0], ...result.lastMove } : actionDestination(action);
-  recordTurnAction(actor, action, result, historyMeta);
-  state.actionViz = buildActionViz(actor, action, result, "done");
-  await playAnimation(action, result);
-  state.lastCapturedId = null;
-  state.pendingAction = null;
-  state.locked = false;
-  render();
-  return result;
+  state.lastCapturedId=null;state.pendingAction=null;state.locked=false;render();return result;
 }
-
-async function performVisibleDarkCapture(action, actor, options = {}) {
-  const [, sr, sc, dr, dc] = action;
-  const src = { r: sr, c: sc };
-  const dst = { r: dr, c: dc };
-  if (!canAttemptHiddenCapturePath(state.board, src, dst)) {
-    const invalid = { type: "darkCapture", successCapture: false, captured: null, lastMove: null, invalid: true };
-    state.actionViz = buildActionViz(actor, action, invalid, "fail");
-    await playAnimation(action, invalid);
-    return invalid;
+async function performVisibleDarkCapture(action,actor,active) {
+  const [,sr,sc,dr,dc]=action,src={r:sr,c:sc},dst={r:dr,c:dc};
+  if(!canAttemptHiddenCapturePath(state.board,src,dst))return {type:"darkCapture",invalid:true,successCapture:false,captured:null,lastMove:null};
+  const target=state.board[dr][dc];if(target)target.faceUp=true;
+  const revealed=target?{...target,faceUp:true}:null;
+  const reveal={type:"darkCapture",phase:"reveal",successCapture:false,captured:null,revealed,lastMove:dst,invalid:false};
+  state.lastMove={kind:"darkReveal",...dst};state.actionViz=buildActionViz(actor,action,reveal,"reveal");
+  await playAnimation(["flip",dr,dc],reveal);if(!active())return cancelledAction();
+  if(canCapture(state.board,src,dst)){
+    const captured={...state.board[dr][dc],faceUp:true};
+    state.board[dr][dc]=state.board[sr][sc];state.board[sr][sc]=null;
+    state.captured.push(captured);state.lastCapturedId=captured.id||null;
+    const result={type:"darkCapture",successCapture:true,captured,revealed,lastMove:dst,invalid:false};
+    state.lastMove={kind:"darkCapture",...dst};state.actionViz=buildActionViz(actor,action,result,"done");
+    await playAnimation(action,result);return active()?result:cancelledAction();
   }
-
-  const target = state.board[dr][dc];
-  if (target) target.faceUp = true;
-  const revealed = target ? { ...target, faceUp: true } : null;
-  const revealResult = { type: "darkCapture", phase: "reveal", successCapture: false, captured: null, revealed, lastMove: { r: dr, c: dc }, invalid: false };
-  state.lastMove = { kind: "darkReveal", r: dr, c: dc };
-  state.actionViz = buildActionViz(actor, action, revealResult, "reveal");
-  await playAnimation(["flip", dr, dc], revealResult);
-  if (actor === AI && options.runId && !isAiRunActive(options.runId)) return revealResult;
-
-  if (canCapture(state.board, src, dst)) {
-    const captured = state.board[dr][dc] ? { ...state.board[dr][dc], faceUp: true } : null;
-    state.board[dr][dc] = state.board[sr][sc];
-    state.board[sr][sc] = null;
-    if (captured) {
-      state.captured.push(captured);
-      state.lastCapturedId = captured.id || null;
-    }
-    const result = { type: "darkCapture", successCapture: true, captured, revealed, lastMove: { r: dr, c: dc }, invalid: false };
-    state.lastMove = { kind: "darkCapture", r: dr, c: dc };
-    state.actionViz = buildActionViz(actor, action, result, "done");
-    await playAnimation(action, result);
-    state.lastCapturedId = null;
-    return result;
-  }
-
-  const fail = { type: "darkCapture", successCapture: false, captured: null, revealed, lastMove: { r: dr, c: dc }, invalid: false };
-  state.lastMove = { kind: "darkCaptureFail", r: dr, c: dc };
-  state.actionViz = buildActionViz(actor, action, fail, "fail");
-  await playAnimation(action, fail);
-  return fail;
+  const fail={type:"darkCapture",successCapture:false,captured:null,revealed,lastMove:dst,invalid:false};
+  state.lastMove={kind:"darkCaptureFail",...dst};state.actionViz=buildActionViz(actor,action,fail,"fail");
+  await playAnimation(action,fail);return active()?fail:cancelledAction();
 }
-
-async function playAnimation(action, result) {
-  const duration = actionMotionDuration();
-  const id = `${Date.now()}-${Math.random()}`;
-  state.animation = {
-    id,
-    action: [...action],
-    motionDurationMs: duration,
-    result: result ? {
-      ...result,
-      revealed: result.revealed ? { ...result.revealed } : null,
-      captured: result.captured ? { ...result.captured } : null,
-    } : null,
-  };
+async function playAnimation(action,result) {
+  const game=state,epoch=aiRunId,duration=actionMotionDuration();
+  const id=`${Date.now()}-${Math.random()}`;
+  state.animation={id,action:[...action],motionDurationMs:duration,result:result?{...result,revealed:result.revealed?{...result.revealed}:null,captured:result.captured?{...result.captured}:null}:null};
   render();
+  // Allow the first paint before starting the visible animation timer.
+  await new Promise(resolve=>{
+    const timer=window.setTimeout(resolve,50);
+    if(typeof window.requestAnimationFrame==="function")window.requestAnimationFrame(()=>{window.clearTimeout(timer);resolve();});
+  });
   await sleep(duration);
-  if (state && state.animation && state.animation.id === id) state.animation = null;
-  if (state && state.actionViz) state.actionViz.pulse = false;
+  if(state!==game||aiRunId!==epoch)return;
+  if(state.animation&&state.animation.id===id)state.animation=null;
+  if(state.actionViz)state.actionViz.pulse=false;
 }
-
 function buildActionViz(actor, action, result = null, phase = "preview") {
   const kind = action[0];
   const from = actionSource(action);
@@ -1974,7 +1226,6 @@ function rejectHumanPerpetualChase() {
 
   if (!hasAnyAllowedOpeningAction(state.board, HUMAN, state.playerColor[HUMAN])) {
     state.locked = true;
-    finishCurrentLearningGame("completed", "ai_win");
     render();
     showModal("禁止長追", "您沒有其他可行動作，依規則判負。AI 獲勝。");
   }
@@ -2057,11 +1308,6 @@ function hasAnyAction(board, color) { for (let r = 0; r < ROWS; r += 1) for (let
 function checkWinner(board) { let redExists = false, blackExists = false; for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) { const piece = board[r][c]; if (!piece) continue; if (piece.color === "red") redExists = true; if (piece.color === "black") blackExists = true; } if (redExists && blackExists) return null; if (redExists) return "red"; if (blackExists) return "black"; return null; }
 function showWinner(winnerColor) {
   state.locked = true;
-  persistCurrentLearningTurn(false);
-  finishCurrentLearningGame(
-    "completed",
-    state.playerColor[HUMAN] === winnerColor ? "human_win" : "ai_win"
-  );
   render();
   showModal("遊戲結束", state.playerColor[HUMAN] === winnerColor ? "您獲勝。" : "AI 獲勝。");
 }
@@ -2111,88 +1357,10 @@ function registerServiceWorker() {
   });
 }
 
-function initializeLearningWhenIdle() {
-  if (!window.DarkChessLearning) return;
-  window.DarkChessLearning.subscribe(renderLearningStats);
-  const initialize = () => {
-    void window.DarkChessLearning.init().then(() => renderLearningStats()).catch((error) => {
-      console.error("Unable to initialize the learning model.", error);
-      renderLearningStats();
-    });
-  };
-  if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(initialize, { timeout: 600 });
-  } else {
-    window.setTimeout(initialize, 30);
-  }
-}
-
-if (typeof window !== "undefined" && typeof document !== "undefined") {
-  window.DarkChessWorkerApi = {
-    preparePosition: requestWorkerPositionPreparation,
-    evaluatePrepared: requestWorkerEvaluation,
-  };
-}
-
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded",()=>{
     applyFixedLandscapeStage();
-    const versionBadge = document.getElementById("versionBadge");
-    if (versionBadge) versionBadge.textContent = `版本：${APP_VERSION}`;
-    initDom();
-    bindEvents();
-    syncSettingsUI();
-    createBoardButtons();
-    showView("home");
-    newGame(false);
-    registerServiceWorker();
-    ensureAiWorker();
-    initializeLearningWhenIdle();
+    const badge=document.getElementById("versionBadge");if(badge)badge.textContent=`版本：${APP_VERSION}`;
+    initDom();bindEvents();syncSettingsUI();createBoardButtons();showView("home");newGame(false);registerServiceWorker();ensureAiWorker();
   });
-} else {
-  globalThis.DarkChessWorkerGame = {
-    buildDecisionInput(snapshot, actor, comboPos) {
-      state = snapshot;
-      const startedAt = nowMs();
-      const observation = buildLearningObservation(actor, comboPos);
-      const candidates = generateLearningCandidates(actor, comboPos);
-      return { observation, candidates, featureElapsedMs: nowMs() - startedAt };
-    },
-    movePolicy(action) {
-      const color = state.playerColor[state.currentPlayer];
-      if (!color || action[0] !== "move") return { forbidden: false, penalty: 0 };
-      return evaluateOpeningPolicy(state.board, action, state.currentPlayer, color, opponentColor(color));
-    },
-    publicActionScore(action) {
-      const color = state.playerColor[state.currentPlayer];
-      if (action[0] === "flip") return 10 - Math.abs(action[1] - 1.5) * 2 - Math.abs(action[2] - 3.5);
-      if (action[0] === "capture") {
-        const target = state.board[action[3]][action[4]];
-        return target ? SEARCH_VALUE[target.kind] : 0;
-      }
-      if (action[0] === "move") {
-        const policy = this.movePolicy(action);
-        return -Number(policy.penalty || 0) / 100;
-      }
-      if (action[0] !== "stop" || !color) return null;
-      const enemy = opponentColor(color);
-      const unseen = getUnseenPool(state.board, state.captured).counts;
-      const visibleMaterial = (side) => state.board.flat().reduce((sum, piece) => (
-        sum + (piece && piece.faceUp && piece.color === side ? SEARCH_VALUE[piece.kind] : 0)
-      ), 0) + Object.entries(unseen[side]).reduce((sum, [kind, count]) => sum + count * SEARCH_VALUE[kind], 0);
-      const threats = (side) => {
-        let total = 0;
-        for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
-          const piece = state.board[r][c];
-          if (piece && piece.faceUp && piece.color === side) {
-            total += generateCaptureActionsFrom(state.board, side, { r, c }, { includeDark: false }).length;
-          }
-        }
-        return total;
-      };
-      const combo = state.combo.active ? 90 : 0;
-      const heuristic = Math.tanh((visibleMaterial(color) - visibleMaterial(enemy) + (threats(color) - threats(enemy)) * 28 + combo) / 1500);
-      return heuristic * 180;
-    },
-  };
 }

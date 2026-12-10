@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const js=['app.js','ai-worker.js','tactical-ai.js','service-worker.js'];
+for(const file of js)new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
+const block=app.match(/for \(const id of \[([\s\S]*?)\]\) dom/);assert.ok(block,'DOM ID list');
+for(const [,id] of block[1].matchAll(/"([^"]+)"/g))assert.ok(html.includes(`id="${id}"`),`Missing DOM ID ${id}`);
+for(const [,asset] of html.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^\"]*)?"/g))assert.ok(fs.existsSync(asset),`Missing asset ${asset}`);
+assert.ok(!/DarkChessLearning|pytorch|model-core\.js|learning\.js/.test(app+html));
+for(const file of ['style.css','motion.css','manifest.webmanifest','icon.svg','apple-touch-icon.svg'])assert.ok(fs.existsSync(file),`Missing ${file}`);
+console.log('Syntax, DOM IDs, local assets, and obsolete runtime references: OK');

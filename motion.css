@@ -1,0 +1,42 @@
+/* Loaded after the existing stylesheet; only action motion is overridden. */
+.cell.anim-from-cell,.cell.anim-to-cell { animation:none; }
+.piece-btn.move-anim,.piece-btn.capture-anim,.piece-btn.fail-attacker-anim,.piece-btn.flip-anim {
+  transition:none; will-change:transform; backface-visibility:hidden;
+}
+.piece-btn.move-anim,.piece-btn.capture-anim { animation-timing-function:cubic-bezier(.25,.65,.28,1); }
+@keyframes moveTravel {
+  from { transform:translate3d(var(--move-from-x),var(--move-from-y),0); }
+  to { transform:translate3d(0,0,0); }
+}
+@keyframes captureTravel {
+  0% { transform:translate3d(var(--move-from-x),var(--move-from-y),0); }
+  78%,100% { transform:translate3d(0,0,0); }
+}
+@keyframes failedCaptureLunge {
+  0%,100% { transform:translate3d(0,0,0); }
+  46% { transform:translate3d(var(--lunge-x),var(--lunge-y),0); }
+}
+@keyframes capturedTargetFade {
+  0%,70% { opacity:1; transform:scale(1); }
+  100% { opacity:0; transform:scale(.65); }
+}
+@keyframes gravePop {
+  0%,78% { opacity:0; transform:scale(.8); }
+  100% { opacity:1; transform:scale(1); }
+}
+@keyframes flipReveal {
+  0% { transform:perspective(500px) rotateY(0); }
+  49% { transform:perspective(500px) rotateY(89deg); }
+  51% { transform:perspective(500px) rotateY(-89deg); }
+  100% { transform:perspective(500px) rotateY(0); }
+}
+.piece-btn.flip-anim::before {
+  content:"暗";position:absolute;inset:-3px;display:grid;place-items:center;
+  border-radius:50%;border:3px solid #666;color:#fff7e8;
+  background:radial-gradient(circle at 34% 24%,#8b8b8b,#4c4c4c 70%,#262626);
+  animation:darkFaceSwap var(--motion-duration,var(--game-action-duration)) steps(1,end) both;
+  pointer-events:none;
+}
+@keyframes darkFaceSwap { 0% { visibility:visible; } 50%,100% { visibility:hidden; } }
+.modal:not(.hidden) .modal-card { animation:tacticalModalIn 220ms ease-out both; }
+@keyframes tacticalModalIn { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }

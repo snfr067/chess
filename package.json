@@ -1,27 +1,6 @@
 {
-  "name": "taiwan-dark-chess-personal-imitation",
-  "version": "2.0.0",
+  "name": "taiwan-dark-chess-tactical",
+  "version": "1.0.0",
   "private": true,
-  "scripts": {
-    "check": "node tools/check.mjs",
-    "test": "node tests/learning-smoke.mjs",
-    "test:dom": "node tests/app-dom-smoke.mjs",
-    "test:startup": "node tests/app-startup-performance.mjs",
-    "test:recovery": "node tests/app-runtime-recovery.mjs",
-    "test:degraded": "node tests/learning-storage-failure.mjs",
-    "test:model-equivalence": "node tests/model-inference-equivalence.mjs",
-    "test:worker": "node tests/ai-worker-smoke.mjs",
-    "test:pytorch-features": "node tests/pytorch-feature-smoke.mjs",
-    "test:onnx-runtime": "node tests/onnx-runtime-real.mjs",
-    "test:model-cache": "node tests/service-worker-model-cache.mjs",
-    "train:base": "node tools/train-base.mjs"
-  },
-  "devDependencies": {
-    "@tensorflow/tfjs": "4.22.0",
-    "fake-indexeddb": "6.2.4",
-    "jsdom": "26.1.0"
-  },
-  "dependencies": {
-    "onnxruntime-web": "1.22.0"
-  }
+  "scripts": {"check": "node tests/check.mjs", "test": "node tests/tactical-ai.mjs"}
 }

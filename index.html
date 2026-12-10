@@ -8,11 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="台灣暗棋">
   <title>台灣暗棋</title>
-  <meta name="app-version" content="pytorch-onnx-v5-20260817">
+  <meta name="app-version" content="tactical-v1-20261210">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./apple-touch-icon.svg">
-  <link rel="stylesheet" href="./style.css?v=pytorch-onnx-v5-20260817">
+  <link rel="stylesheet" href="./style.css?v=tactical-v1-20261210">
+  <link rel="stylesheet" href="./motion.css?v=tactical-v1-20261210">
 </head>
 <body>
   <div class="app-shell">
@@ -65,8 +66,8 @@
             <label class="checkbox-row" for="correctionModeCheckbox">
               <input id="correctionModeCheckbox" type="checkbox">
               <span>
-                <strong>AI 原子行動糾正模式</strong>
-                <small>AI 每次先顯示一個原子行動；同意、只改這一步，或接手示範本回合。連吃時每一段都會重新詢問。</small>
+                <strong>AI 行動確認／代打模式</strong>
+                <small>開啟後可同意、修改 AI 的一步，或代打本回合；不再記錄或訓練模型。</small>
               </span>
             </label>
           </div>
@@ -80,47 +81,14 @@
             <p class="setting-help">翻棋、移動、食用與失敗退回的每個可見步驟都使用相同時間；預設 0.7 秒。AI 思考時間另行計算。</p>
           </div>
 
-          <section class="model-info-block" aria-labelledby="learningModelTitle">
-            <div class="model-info-heading">
-              <div>
-                <div class="model-info-kicker">Learning Model</div>
-                <strong id="learningModelTitle">棋路學習模型</strong>
-              </div>
-              <span id="learningModelStatus" class="model-status" data-status="untrained">尚未訓練</span>
-            </div>
-            <dl class="model-stats">
-              <div><dt>最後更新</dt><dd id="learningUpdatedAt">尚無更新</dd></div>
-              <div><dt>基礎模型</dt><dd id="learningBaseVersion">—</dd></div>
-              <div><dt>個人模型</dt><dd id="learningPersonalVersion">v0（槽 A）</dd></div>
-              <div><dt>已學習棋局</dt><dd id="learningGameCount">0 局</dd></div>
-              <div><dt>完成／中斷</dt><dd id="learningGameBreakdown">0／0 局</dd></div>
-              <div><dt>已學習走法</dt><dd id="learningDecisionCount">0 步</dd></div>
-              <div><dt>同意／糾正／示範</dt><dd><span id="learningApprovalCount">0 步</span>／<span id="learningCorrectionCount">0 步</span>／<span id="learningDemoCount">0 步</span></dd></div>
-              <div><dt>參數量</dt><dd id="learningParamCount">0 個</dd></div>
-              <div><dt>模型大小</dt><dd id="learningModelSize">0 B</dd></div>
-              <div><dt>棋譜資料量</dt><dd id="learningDataSize">0 B</dd></div>
-              <div><dt>全部 Top-1</dt><dd id="learningTop1">0.0%（0）</dd></div>
-              <div><dt>全部 Top-3</dt><dd id="learningTop3">0.0%（0）</dd></div>
-              <div><dt>最近 20 局 Top-1</dt><dd id="learningRecentTop1">0.0%（0）</dd></div>
-              <div><dt>連吃 Top-1</dt><dd id="learningComboTop1">0.0%（0）</dd></div>
-              <div><dt>暗吃 Top-1</dt><dd id="learningDarkTop1">0.0%（0）</dd></div>
-              <div><dt>停止 Top-1</dt><dd id="learningStopTop1">0.0%（0）</dd></div>
-              <div><dt>序列完整／前綴</dt><dd id="learningSequenceExact">0.0%／前綴 0.0%</dd></div>
-              <div><dt>推論平均／P95</dt><dd id="learningInferenceTime">平均 0／P95 0 ms</dd></div>
-              <div><dt>上次訓練</dt><dd id="learningTrainingInfo">0 筆／0 ms</dd></div>
-              <div><dt>儲存狀態</dt><dd id="learningPersistence">一般網站儲存</dd></div>
-            </dl>
-            <div class="model-actions">
-              <button id="exportLearningBtn" class="secondary-btn compact" type="button">匯出模型</button>
-              <button id="importLearningBtn" class="secondary-btn compact" type="button">匯入模型</button>
-              <button id="rollbackLearningBtn" class="ghost-btn compact" type="button">回復上一槽</button>
-              <input id="importLearningFile" class="hidden" type="file" accept="application/json,.json">
-            </div>
-            <div class="model-actions pytorch-model-actions">
-              <button id="importPytorchModelBtn" class="secondary-btn compact" type="button">選擇 GPU 訓練模型</button>
-              <span id="pytorchModelStatus" class="setting-help">正在尋找 final_model.onnx…</span>
-              <input id="importPytorchModelFile" class="hidden" type="file" accept=".onnx,application/octet-stream">
-            </div>
+          <section class="model-info-block" aria-labelledby="tacticalTitle">
+            <div class="model-info-heading"><div><div class="model-info-kicker">Tactical AI</div><strong id="tacticalTitle">AI 棋力</strong></div><span class="model-status">免訓練</span></div>
+            <label class="setting-label" for="difficultySelect">難度</label>
+            <select id="difficultySelect" class="secondary-btn compact" aria-describedby="difficultyHelp">
+              <option value="easy">入門</option><option value="normal">一般</option><option value="hard">困難</option><option value="master">強敵</option>
+            </select>
+            <p id="difficultyHelp" class="setting-help"></p>
+            <p class="setting-help">以公開棋面、剩餘棋種機率、戰術搜尋及連吃結果決策；無須匯入模型或訓練。</p>
           </section>
         </div>
       </section>
@@ -210,9 +178,8 @@
     </div>
   </div>
 
-  <script src="./model-core.js?v=pytorch-onnx-v5-20260817"></script>
-  <script src="./learning.js?v=pytorch-onnx-v5-20260817"></script>
-  <script src="./app.js?v=pytorch-onnx-v5-20260817"></script>
-  <div id="versionBadge" class="version-badge">版本：pytorch-onnx-v5-20260817</div>
+  <script src="./tactical-ai.js?v=tactical-v1-20261210"></script>
+  <script src="./app.js?v=tactical-v1-20261210"></script>
+  <div id="versionBadge" class="version-badge">版本：tactical-v1-20261210</div>
 </body>
 </html>
