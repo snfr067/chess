@@ -1,0 +1,31 @@
+/* Eye button next to Restart. Scoped to inspection only. */
+.game-topbar #inspectionBtn {
+  display: grid !important;
+  place-items: center;
+  width: 46px !important;
+  min-width: 46px !important;
+  padding: 0 !important;
+  flex: 0 0 46px !important;
+}
+#inspectionBtn svg { width: 25px; height: 25px; pointer-events: none; }
+#inspectionBtn .inspection-slash { display: none; }
+#inspectionBtn[aria-pressed="true"] .inspection-slash { display: inline; }
+#inspectionBtn[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px rgba(107,63,36,.38);
+}
+
+/* Keep the actual hidden-piece class and game state; only override appearance. */
+#board .piece-btn.inspection-red,
+#board .piece-btn.inspection-black {
+  opacity: .55;
+  border-color: #ead7af;
+  font-size: 42px !important;
+}
+#board .piece-btn.inspection-red {
+  color: var(--red, #a72924);
+  background: radial-gradient(circle at 35% 24%, #fff, #fff1d8 66%, #d8b77a);
+}
+#board .piece-btn.inspection-black {
+  color: var(--black, #252525);
+  background: radial-gradient(circle at 35% 24%, #fff, #eef2f7 66%, #b3beca);
+}

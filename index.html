@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.svg">
   <link rel="stylesheet" href="./style.css?v=tactical-v1-20261210">
   <link rel="stylesheet" href="./motion.css?v=tactical-v1-20261210">
+  <link rel="stylesheet" href="./inspection.css?v=peek-v1-20261211">
 </head>
 <body>
   <div class="app-shell">
@@ -100,6 +101,13 @@
               <div class="game-topbar">
                 <button id="gameBackBtn" class="ghost-btn">首頁</button>
                 <button id="newGameBtn" class="secondary-btn compact">重開</button>
+                <button id="inspectionBtn" class="secondary-btn compact" type="button" aria-label="顯示暗棋" title="顯示暗棋" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                    <path class="inspection-slash" d="M3 3l18 18"/>
+                  </svg>
+                </button>
                 <button id="endTurnBtn" class="primary-btn compact hidden">結束回合</button>
                 <div id="correctionPanel" class="correction-panel hidden" aria-live="polite">
                   <span id="correctionText">AI 打算走這一步</span>
@@ -180,6 +188,7 @@
 
   <script src="./tactical-ai.js?v=tactical-v1-20261210"></script>
   <script src="./app.js?v=tactical-v1-20261210"></script>
+  <script src="./inspection.js?v=peek-v1-20261211"></script>
   <div id="versionBadge" class="version-badge">版本：tactical-v1-20261210</div>
 </body>
 </html>
