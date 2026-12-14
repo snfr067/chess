@@ -9,22 +9,235 @@
 .coin-toss-overlay.hidden { display:none !important; }
 .coin-toss-card { box-sizing:border-box;width:342px;padding:19px 28px 22px;text-align:center;background:linear-gradient(155deg,#fff6df,#f0d7ac);color:#57351c;border:1px solid #ebca86;border-radius:23px;box-shadow:0 18px 55px #180c06a8,inset 0 1px 0 #fff8e4; }
 .coin-toss-card h2 { font-size:24px;line-height:1.2;margin:0;letter-spacing:.08em; }
-.coin-stage { height:202px;display:grid;place-items:center;perspective:660px;padding-top:16px; }
-.toss-coin { --coin-final:0deg;position:relative;width:172px;height:172px;transform-style:preserve-3d;transform:rotateY(var(--coin-final)); }
-.coin-face { display:block;position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;filter:drop-shadow(0 2px 1px #57320977); }
+/* A tilted camera looks down on a horizontal tabletop.  The coin's local
+   XY plane is horizontal at rest; world height is along the tabletop normal.
+   Faces are separated by 6px, with 48 real side facets forming the rim. */
+.coin-stage { position:relative;height:250px;perspective:900px;perspective-origin:50% 82%; }
+.coin-stage::before { content:"";position:absolute;left:50%;top:82%;width:230px;height:118px;border-radius:18px;transform:translate(-50%,-50%) rotateX(50deg);background:linear-gradient(135deg,#dfbd82,#c49a60 75%,#b88a51);border:1px solid #b98c50;box-shadow:0 3px 0 #a47945,0 5px 12px #79501e33;pointer-events:none; }
+.coin-stage::after { content:"";position:absolute;left:50%;top:82%;width:116px;height:116px;border-radius:50%;background:radial-gradient(ellipse,#53300a99 30%,#53300a55 65%,transparent 74%);transform:translate(-50%,-50%) rotateX(50deg) scale(1.06);filter:blur(2px);opacity:.72;pointer-events:none; }
+.toss-coin { --coin-final:0deg;position:absolute;z-index:1;left:calc(50% - 58px);top:calc(82% - 58px);width:116px;height:116px;transform-style:preserve-3d;transform:translate3d(0,-2.298px,1.928px) rotateX(calc(50deg + var(--coin-final))); }
+.coin-face { display:block;position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden; }
 .coin-heads { transform:translateZ(3px); }
-.coin-tails { transform:rotateY(180deg) translateZ(3px); }
-.coin-edge { position:absolute;inset:1px;border-radius:50%;background:repeating-linear-gradient(90deg,#8c591b 0 2px,#e4b858 2px 4px,#b37b2c 4px 6px);box-shadow:0 0 0 1px #936022,0 2px 0 1px #89601d,0 -2px 0 1px #d0a257;transform:translateZ(0); }
-.toss-coin.coin-spinning { animation:coinToss3D 1500ms cubic-bezier(.24,.56,.32,1) both; }
-@keyframes coinToss3D {
-  0% { transform:translateY(0) rotateY(0deg) rotateZ(0deg); }
-  24% { transform:translateY(-36px) rotateY(540deg) rotateZ(-12deg); }
-  52% { transform:translateY(-49px) rotateY(1080deg) rotateZ(9deg); }
-  78% { transform:translateY(-19px) rotateY(1440deg) rotateZ(-5deg); }
-  100% { transform:translateY(0) rotateY(var(--coin-final)) rotateZ(0deg); }
+.coin-tails { transform:rotateX(180deg) translateZ(3px); }
+.coin-edge { position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none; }
+.coin-edge span { position:absolute;left:calc(50% - 3.8px);top:calc(50% - 3px);width:7.6px;height:6px;background:linear-gradient(90deg,#8e591c 0%,#ecc577 29%,#ae752d 51%,#e5bc68 76%,#966027 100%);transform:rotateZ(var(--rim-angle)) translateY(-56.5px) rotateX(90deg);backface-visibility:hidden; }
+.toss-coin.coin-spinning { animation:coinFlatHeads 1500ms linear both; }
+.toss-coin.coin-spinning[style*="1980deg"] { animation-name:coinFlatTails; }
+.coin-stage:has(.coin-spinning)::after { animation:coinFlatShadow 1500ms linear both; }
+@keyframes coinFlatHeads {
+  0% { transform:translate3d(0,-2.298px,1.928px) rotateX(50.000deg); }
+  1% { transform:translate3d(0,-7.855px,6.591px) rotateX(51.763deg); }
+  2% { transform:translate3d(0,-13.260px,11.127px) rotateX(57.051deg); }
+  3% { transform:translate3d(0,-18.514px,15.535px) rotateX(65.865deg); }
+  4% { transform:translate3d(0,-37.234px,31.243px) rotateX(105.846deg); }
+  5% { transform:translate3d(0,-43.277px,36.314px) rotateX(131.231deg); }
+  6% { transform:translate3d(0,-42.278px,35.476px) rotateX(156.615deg); }
+  7% { transform:translate3d(0,-38.017px,31.900px) rotateX(182.000deg); }
+  8% { transform:translate3d(0,-42.514px,35.674px) rotateX(207.385deg); }
+  9% { transform:translate3d(0,-46.860px,39.320px) rotateX(232.769deg); }
+  10% { transform:translate3d(0,-51.055px,42.840px) rotateX(258.154deg); }
+  11% { transform:translate3d(0,-55.099px,46.233px) rotateX(283.538deg); }
+  12% { transform:translate3d(0,-58.991px,49.499px) rotateX(308.923deg); }
+  13% { transform:translate3d(0,-62.731px,52.638px) rotateX(334.308deg); }
+  14% { transform:translate3d(0,-66.321px,55.650px) rotateX(359.692deg); }
+  15% { transform:translate3d(0,-69.759px,58.535px) rotateX(385.077deg); }
+  16% { transform:translate3d(0,-73.046px,61.293px) rotateX(410.462deg); }
+  17% { transform:translate3d(0,-76.182px,63.924px) rotateX(435.846deg); }
+  18% { transform:translate3d(0,-79.166px,66.428px) rotateX(461.231deg); }
+  19% { transform:translate3d(0,-81.999px,68.805px) rotateX(486.615deg); }
+  20% { transform:translate3d(0,-84.680px,71.055px) rotateX(512.000deg); }
+  21% { transform:translate3d(0,-87.211px,73.178px) rotateX(537.385deg); }
+  22% { transform:translate3d(0,-89.590px,75.175px) rotateX(562.769deg); }
+  23% { transform:translate3d(0,-91.817px,77.044px) rotateX(588.154deg); }
+  24% { transform:translate3d(0,-93.893px,78.786px) rotateX(613.538deg); }
+  25% { transform:translate3d(0,-95.819px,80.401px) rotateX(638.923deg); }
+  26% { transform:translate3d(0,-97.592px,81.890px) rotateX(664.308deg); }
+  27% { transform:translate3d(0,-99.215px,83.251px) rotateX(689.692deg); }
+  28% { transform:translate3d(0,-100.686px,84.485px) rotateX(715.077deg); }
+  29% { transform:translate3d(0,-102.005px,85.593px) rotateX(740.462deg); }
+  30% { transform:translate3d(0,-103.174px,86.573px) rotateX(765.846deg); }
+  31% { transform:translate3d(0,-104.191px,87.427px) rotateX(791.231deg); }
+  32% { transform:translate3d(0,-105.057px,88.153px) rotateX(816.615deg); }
+  33% { transform:translate3d(0,-105.771px,88.753px) rotateX(842.000deg); }
+  34% { transform:translate3d(0,-106.334px,89.225px) rotateX(867.385deg); }
+  35% { transform:translate3d(0,-106.746px,89.571px) rotateX(892.769deg); }
+  36% { transform:translate3d(0,-107.007px,89.789px) rotateX(918.154deg); }
+  37% { transform:translate3d(0,-107.116px,89.881px) rotateX(943.538deg); }
+  38% { transform:translate3d(0,-107.074px,89.845px) rotateX(968.923deg); }
+  39% { transform:translate3d(0,-106.880px,89.683px) rotateX(994.308deg); }
+  40% { transform:translate3d(0,-106.535px,89.394px) rotateX(1019.692deg); }
+  41% { transform:translate3d(0,-106.039px,88.978px) rotateX(1045.077deg); }
+  42% { transform:translate3d(0,-105.392px,88.434px) rotateX(1070.462deg); }
+  43% { transform:translate3d(0,-104.593px,87.764px) rotateX(1095.846deg); }
+  44% { transform:translate3d(0,-103.643px,86.967px) rotateX(1121.231deg); }
+  45% { transform:translate3d(0,-102.542px,86.043px) rotateX(1146.615deg); }
+  46% { transform:translate3d(0,-101.289px,84.992px) rotateX(1172.000deg); }
+  47% { transform:translate3d(0,-99.885px,83.814px) rotateX(1197.385deg); }
+  48% { transform:translate3d(0,-98.330px,82.509px) rotateX(1222.769deg); }
+  49% { transform:translate3d(0,-96.623px,81.077px) rotateX(1248.154deg); }
+  50% { transform:translate3d(0,-94.765px,79.518px) rotateX(1273.538deg); }
+  51% { transform:translate3d(0,-92.756px,77.832px) rotateX(1298.923deg); }
+  52% { transform:translate3d(0,-90.596px,76.019px) rotateX(1324.308deg); }
+  53% { transform:translate3d(0,-88.284px,74.079px) rotateX(1349.692deg); }
+  54% { transform:translate3d(0,-85.821px,72.012px) rotateX(1375.077deg); }
+  55% { transform:translate3d(0,-83.206px,69.818px) rotateX(1400.462deg); }
+  56% { transform:translate3d(0,-80.440px,67.497px) rotateX(1425.846deg); }
+  57% { transform:translate3d(0,-77.523px,65.050px) rotateX(1451.231deg); }
+  58% { transform:translate3d(0,-74.455px,62.475px) rotateX(1476.615deg); }
+  59% { transform:translate3d(0,-71.235px,59.773px) rotateX(1502.000deg); }
+  60% { transform:translate3d(0,-67.864px,56.944px) rotateX(1527.385deg); }
+  61% { transform:translate3d(0,-64.341px,53.989px) rotateX(1552.769deg); }
+  62% { transform:translate3d(0,-60.668px,50.906px) rotateX(1578.154deg); }
+  63% { transform:translate3d(0,-56.843px,47.697px) rotateX(1603.538deg); }
+  64% { transform:translate3d(0,-52.866px,44.360px) rotateX(1628.923deg); }
+  65% { transform:translate3d(0,-48.738px,40.896px) rotateX(1654.308deg); }
+  66% { transform:translate3d(0,-44.459px,37.306px) rotateX(1679.692deg); }
+  67% { transform:translate3d(0,-40.029px,33.588px) rotateX(1705.077deg); }
+  68% { transform:translate3d(0,-38.922px,32.660px) rotateX(1730.462deg); }
+  69% { transform:translate3d(0,-43.487px,36.490px) rotateX(1755.846deg); }
+  70% { transform:translate3d(0,-41.319px,34.671px) rotateX(1781.231deg); }
+  71% { transform:translate3d(0,-31.505px,26.436px) rotateX(1806.615deg); }
+  72% { transform:translate3d(0,-15.608px,13.096px) rotateX(1832.000deg); }
+  73% { transform:translate3d(0,-16.107px,13.516px) rotateX(1834.243deg); }
+  74% { transform:translate3d(0,-16.205px,13.598px) rotateX(1836.485deg); }
+  75% { transform:translate3d(0,-15.903px,13.345px) rotateX(1838.728deg); }
+  76% { transform:translate3d(0,-15.205px,12.758px) rotateX(1840.970deg); }
+  77% { transform:translate3d(0,-14.112px,11.841px) rotateX(1843.213deg); }
+  78% { transform:translate3d(0,-12.627px,10.595px) rotateX(1845.455deg); }
+  79% { transform:translate3d(0,-10.753px,9.023px) rotateX(1847.698deg); }
+  80% { transform:translate3d(0,-8.492px,7.126px) rotateX(1849.940deg); }
+  81% { transform:translate3d(0,-9.156px,7.683px) rotateX(1852.183deg); }
+  82% { transform:translate3d(0,-9.524px,7.991px) rotateX(1854.425deg); }
+  83% { transform:translate3d(0,-9.502px,7.973px) rotateX(1856.668deg); }
+  84% { transform:translate3d(0,-9.089px,7.627px) rotateX(1858.910deg); }
+  85% { transform:translate3d(0,-8.764px,7.354px) rotateX(1857.753deg); }
+  86% { transform:translate3d(0,-8.293px,6.959px) rotateX(1856.455deg); }
+  87% { transform:translate3d(0,-7.660px,6.427px) rotateX(1855.156deg); }
+  88% { transform:translate3d(0,-6.866px,5.761px) rotateX(1853.857deg); }
+  89% { transform:translate3d(0,-5.911px,4.960px) rotateX(1852.558deg); }
+  90% { transform:translate3d(0,-4.796px,4.024px) rotateX(1851.260deg); }
+  91% { transform:translate3d(0,-3.581px,3.005px) rotateX(1849.961deg); }
+  92% { transform:translate3d(0,-4.116px,3.454px) rotateX(1848.662deg); }
+  93% { transform:translate3d(0,-4.492px,3.769px) rotateX(1847.364deg); }
+  94% { transform:translate3d(0,-4.325px,3.629px) rotateX(1847.321deg); }
+  95% { transform:translate3d(0,-3.988px,3.346px) rotateX(1847.768deg); }
+  96% { transform:translate3d(0,-3.651px,3.063px) rotateX(1848.214deg); }
+  97% { transform:translate3d(0,-3.313px,2.780px) rotateX(1848.661deg); }
+  98% { transform:translate3d(0,-2.975px,2.496px) rotateX(1849.107deg); }
+  99% { transform:translate3d(0,-2.636px,2.212px) rotateX(1849.554deg); }
+  100% { transform:translate3d(0,-2.298px,1.928px) rotateX(1850.000deg); }
+}
+@keyframes coinFlatTails {
+  0% { transform:translate3d(0,-2.298px,1.928px) rotateX(50.000deg); }
+  1% { transform:translate3d(0,-7.855px,6.591px) rotateX(51.941deg); }
+  2% { transform:translate3d(0,-13.260px,11.127px) rotateX(57.764deg); }
+  3% { transform:translate3d(0,-18.514px,15.535px) rotateX(67.468deg); }
+  4% { transform:translate3d(0,-39.264px,32.946px) rotateX(111.487deg); }
+  5% { transform:translate3d(0,-43.455px,36.463px) rotateX(139.436deg); }
+  6% { transform:translate3d(0,-39.624px,33.249px) rotateX(167.385deg); }
+  7% { transform:translate3d(0,-38.017px,31.900px) rotateX(195.333deg); }
+  8% { transform:translate3d(0,-42.514px,35.674px) rotateX(223.282deg); }
+  9% { transform:translate3d(0,-46.860px,39.320px) rotateX(251.231deg); }
+  10% { transform:translate3d(0,-51.055px,42.840px) rotateX(279.179deg); }
+  11% { transform:translate3d(0,-55.099px,46.233px) rotateX(307.128deg); }
+  12% { transform:translate3d(0,-58.991px,49.499px) rotateX(335.077deg); }
+  13% { transform:translate3d(0,-62.731px,52.638px) rotateX(363.026deg); }
+  14% { transform:translate3d(0,-66.321px,55.650px) rotateX(390.974deg); }
+  15% { transform:translate3d(0,-69.759px,58.535px) rotateX(418.923deg); }
+  16% { transform:translate3d(0,-73.046px,61.293px) rotateX(446.872deg); }
+  17% { transform:translate3d(0,-76.182px,63.924px) rotateX(474.821deg); }
+  18% { transform:translate3d(0,-79.166px,66.428px) rotateX(502.769deg); }
+  19% { transform:translate3d(0,-81.999px,68.805px) rotateX(530.718deg); }
+  20% { transform:translate3d(0,-84.680px,71.055px) rotateX(558.667deg); }
+  21% { transform:translate3d(0,-87.211px,73.178px) rotateX(586.615deg); }
+  22% { transform:translate3d(0,-89.590px,75.175px) rotateX(614.564deg); }
+  23% { transform:translate3d(0,-91.817px,77.044px) rotateX(642.513deg); }
+  24% { transform:translate3d(0,-93.893px,78.786px) rotateX(670.462deg); }
+  25% { transform:translate3d(0,-95.819px,80.401px) rotateX(698.410deg); }
+  26% { transform:translate3d(0,-97.592px,81.890px) rotateX(726.359deg); }
+  27% { transform:translate3d(0,-99.215px,83.251px) rotateX(754.308deg); }
+  28% { transform:translate3d(0,-100.686px,84.485px) rotateX(782.256deg); }
+  29% { transform:translate3d(0,-102.005px,85.593px) rotateX(810.205deg); }
+  30% { transform:translate3d(0,-103.174px,86.573px) rotateX(838.154deg); }
+  31% { transform:translate3d(0,-104.191px,87.427px) rotateX(866.103deg); }
+  32% { transform:translate3d(0,-105.057px,88.153px) rotateX(894.051deg); }
+  33% { transform:translate3d(0,-105.771px,88.753px) rotateX(922.000deg); }
+  34% { transform:translate3d(0,-106.334px,89.225px) rotateX(949.949deg); }
+  35% { transform:translate3d(0,-106.746px,89.571px) rotateX(977.897deg); }
+  36% { transform:translate3d(0,-107.007px,89.789px) rotateX(1005.846deg); }
+  37% { transform:translate3d(0,-107.116px,89.881px) rotateX(1033.795deg); }
+  38% { transform:translate3d(0,-107.074px,89.845px) rotateX(1061.744deg); }
+  39% { transform:translate3d(0,-106.880px,89.683px) rotateX(1089.692deg); }
+  40% { transform:translate3d(0,-106.535px,89.394px) rotateX(1117.641deg); }
+  41% { transform:translate3d(0,-106.039px,88.978px) rotateX(1145.590deg); }
+  42% { transform:translate3d(0,-105.392px,88.434px) rotateX(1173.538deg); }
+  43% { transform:translate3d(0,-104.593px,87.764px) rotateX(1201.487deg); }
+  44% { transform:translate3d(0,-103.643px,86.967px) rotateX(1229.436deg); }
+  45% { transform:translate3d(0,-102.542px,86.043px) rotateX(1257.385deg); }
+  46% { transform:translate3d(0,-101.289px,84.992px) rotateX(1285.333deg); }
+  47% { transform:translate3d(0,-99.885px,83.814px) rotateX(1313.282deg); }
+  48% { transform:translate3d(0,-98.330px,82.509px) rotateX(1341.231deg); }
+  49% { transform:translate3d(0,-96.623px,81.077px) rotateX(1369.179deg); }
+  50% { transform:translate3d(0,-94.765px,79.518px) rotateX(1397.128deg); }
+  51% { transform:translate3d(0,-92.756px,77.832px) rotateX(1425.077deg); }
+  52% { transform:translate3d(0,-90.596px,76.019px) rotateX(1453.026deg); }
+  53% { transform:translate3d(0,-88.284px,74.079px) rotateX(1480.974deg); }
+  54% { transform:translate3d(0,-85.821px,72.012px) rotateX(1508.923deg); }
+  55% { transform:translate3d(0,-83.206px,69.818px) rotateX(1536.872deg); }
+  56% { transform:translate3d(0,-80.440px,67.497px) rotateX(1564.821deg); }
+  57% { transform:translate3d(0,-77.523px,65.050px) rotateX(1592.769deg); }
+  58% { transform:translate3d(0,-74.455px,62.475px) rotateX(1620.718deg); }
+  59% { transform:translate3d(0,-71.235px,59.773px) rotateX(1648.667deg); }
+  60% { transform:translate3d(0,-67.864px,56.944px) rotateX(1676.615deg); }
+  61% { transform:translate3d(0,-64.341px,53.989px) rotateX(1704.564deg); }
+  62% { transform:translate3d(0,-60.668px,50.906px) rotateX(1732.513deg); }
+  63% { transform:translate3d(0,-56.843px,47.697px) rotateX(1760.462deg); }
+  64% { transform:translate3d(0,-52.866px,44.360px) rotateX(1788.410deg); }
+  65% { transform:translate3d(0,-48.738px,40.896px) rotateX(1816.359deg); }
+  66% { transform:translate3d(0,-44.459px,37.306px) rotateX(1844.308deg); }
+  67% { transform:translate3d(0,-40.029px,33.588px) rotateX(1872.256deg); }
+  68% { transform:translate3d(0,-35.447px,29.744px) rotateX(1900.205deg); }
+  69% { transform:translate3d(0,-42.981px,36.066px) rotateX(1928.154deg); }
+  70% { transform:translate3d(0,-42.368px,35.551px) rotateX(1956.103deg); }
+  71% { transform:translate3d(0,-32.815px,27.535px) rotateX(1984.051deg); }
+  72% { transform:translate3d(0,-15.608px,13.096px) rotateX(2012.000deg); }
+  73% { transform:translate3d(0,-16.107px,13.516px) rotateX(2014.243deg); }
+  74% { transform:translate3d(0,-16.205px,13.598px) rotateX(2016.485deg); }
+  75% { transform:translate3d(0,-15.903px,13.345px) rotateX(2018.728deg); }
+  76% { transform:translate3d(0,-15.205px,12.758px) rotateX(2020.970deg); }
+  77% { transform:translate3d(0,-14.112px,11.841px) rotateX(2023.213deg); }
+  78% { transform:translate3d(0,-12.627px,10.595px) rotateX(2025.455deg); }
+  79% { transform:translate3d(0,-10.753px,9.023px) rotateX(2027.698deg); }
+  80% { transform:translate3d(0,-8.492px,7.126px) rotateX(2029.940deg); }
+  81% { transform:translate3d(0,-9.156px,7.683px) rotateX(2032.183deg); }
+  82% { transform:translate3d(0,-9.524px,7.991px) rotateX(2034.425deg); }
+  83% { transform:translate3d(0,-9.502px,7.973px) rotateX(2036.668deg); }
+  84% { transform:translate3d(0,-9.089px,7.627px) rotateX(2038.910deg); }
+  85% { transform:translate3d(0,-8.764px,7.354px) rotateX(2037.753deg); }
+  86% { transform:translate3d(0,-8.293px,6.959px) rotateX(2036.455deg); }
+  87% { transform:translate3d(0,-7.660px,6.427px) rotateX(2035.156deg); }
+  88% { transform:translate3d(0,-6.866px,5.761px) rotateX(2033.857deg); }
+  89% { transform:translate3d(0,-5.911px,4.960px) rotateX(2032.558deg); }
+  90% { transform:translate3d(0,-4.796px,4.024px) rotateX(2031.260deg); }
+  91% { transform:translate3d(0,-3.581px,3.005px) rotateX(2029.961deg); }
+  92% { transform:translate3d(0,-4.116px,3.454px) rotateX(2028.662deg); }
+  93% { transform:translate3d(0,-4.492px,3.769px) rotateX(2027.364deg); }
+  94% { transform:translate3d(0,-4.325px,3.629px) rotateX(2027.321deg); }
+  95% { transform:translate3d(0,-3.988px,3.346px) rotateX(2027.768deg); }
+  96% { transform:translate3d(0,-3.651px,3.063px) rotateX(2028.214deg); }
+  97% { transform:translate3d(0,-3.313px,2.780px) rotateX(2028.661deg); }
+  98% { transform:translate3d(0,-2.975px,2.496px) rotateX(2029.107deg); }
+  99% { transform:translate3d(0,-2.636px,2.212px) rotateX(2029.554deg); }
+  100% { transform:translate3d(0,-2.298px,1.928px) rotateX(2030.000deg); }
+}
+@keyframes coinFlatShadow {
+  0%,72%,100% { transform:translate(-50%,-50%) rotateX(50deg) scale(1.06);opacity:.72; }
+  36% { transform:translate(-50%,-50%) rotateX(50deg) scale(.72);opacity:.15; }
+  78% { transform:translate(-50%,-50%) rotateX(50deg) scale(.94);opacity:.44; }
+  89% { transform:translate(-50%,-50%) rotateX(50deg) scale(1.02);opacity:.62; }
 }
 #coinTossMessage { min-height:25px;margin:0 0 14px;font-size:16px;font-weight:800;letter-spacing:.04em; }
 .coin-guess-actions { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
 .coin-guess-actions button { min-height:44px;font-size:17px; }
 .coin-guess-actions button:disabled { opacity:.6;cursor:default; }
-@media (prefers-reduced-motion:reduce) { .toss-coin.coin-spinning { animation-duration:150ms; } }
+@media (prefers-reduced-motion:reduce) { .toss-coin.coin-spinning,.coin-stage:has(.coin-spinning)::after { animation-duration:150ms; } }
