@@ -1,0 +1,30 @@
+/* Only the new controls, score strip and coin-toss dialog. */
+.right-rail .score-strip { grid-template-columns: 46px minmax(0,1fr) 50px minmax(0,1fr) !important; gap:6px !important; }
+.score-strip #inspectionBtn { display:grid;place-items:center; width:46px;min-width:0;height:100%;padding:0;border-radius:14px; }
+.game-topbar #endgameJudgeBtn { min-width:90px !important; padding:0 10px !important; }
+.game-topbar #endgameJudgeBtn:disabled { opacity:.52;cursor:default; }
+.game-topbar .correction-panel { grid-template-columns:minmax(56px,.65fr) minmax(0,1.8fr); }
+.game-topbar .correction-panel.input-active { grid-template-columns:1fr; }
+.coin-toss-overlay { position:absolute;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(19,10,5,.76); }
+.coin-toss-overlay.hidden { display:none !important; }
+.coin-toss-card { box-sizing:border-box;width:342px;padding:19px 28px 22px;text-align:center;background:linear-gradient(155deg,#fff6df,#f0d7ac);color:#57351c;border:1px solid #ebca86;border-radius:23px;box-shadow:0 18px 55px #180c06a8,inset 0 1px 0 #fff8e4; }
+.coin-toss-card h2 { font-size:24px;line-height:1.2;margin:0;letter-spacing:.08em; }
+.coin-stage { height:202px;display:grid;place-items:center;perspective:660px;padding-top:16px; }
+.toss-coin { --coin-final:0deg;position:relative;width:172px;height:172px;transform-style:preserve-3d;transform:rotateY(var(--coin-final)); }
+.coin-face { display:block;position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;filter:drop-shadow(0 2px 1px #57320977); }
+.coin-heads { transform:translateZ(3px); }
+.coin-tails { transform:rotateY(180deg) translateZ(3px); }
+.coin-edge { position:absolute;inset:1px;border-radius:50%;background:repeating-linear-gradient(90deg,#8c591b 0 2px,#e4b858 2px 4px,#b37b2c 4px 6px);box-shadow:0 0 0 1px #936022,0 2px 0 1px #89601d,0 -2px 0 1px #d0a257;transform:translateZ(0); }
+.toss-coin.coin-spinning { animation:coinToss3D 1500ms cubic-bezier(.24,.56,.32,1) both; }
+@keyframes coinToss3D {
+  0% { transform:translateY(0) rotateY(0deg) rotateZ(0deg); }
+  24% { transform:translateY(-36px) rotateY(540deg) rotateZ(-12deg); }
+  52% { transform:translateY(-49px) rotateY(1080deg) rotateZ(9deg); }
+  78% { transform:translateY(-19px) rotateY(1440deg) rotateZ(-5deg); }
+  100% { transform:translateY(0) rotateY(var(--coin-final)) rotateZ(0deg); }
+}
+#coinTossMessage { min-height:25px;margin:0 0 14px;font-size:16px;font-weight:800;letter-spacing:.04em; }
+.coin-guess-actions { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.coin-guess-actions button { min-height:44px;font-size:17px; }
+.coin-guess-actions button:disabled { opacity:.6;cursor:default; }
+@media (prefers-reduced-motion:reduce) { .toss-coin.coin-spinning { animation-duration:150ms; } }

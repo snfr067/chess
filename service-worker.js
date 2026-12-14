@@ -1,7 +1,8 @@
-const CACHE_NAME="taiwan-dark-chess-pwa-tactical-v1-20261210-peek-v1-20261211";
+const CACHE_NAME="taiwan-dark-chess-pwa-tactical-v1-20261210-peek-v1-20261211-rules-v2-20261214";
 const V="tactical-v1-20261210";
 const PEEK_V="peek-v1-20261211";
-const APP_SHELL=["./","./index.html",`./style.css?v=${V}`,`./motion.css?v=${V}`,`./tactical-ai.js?v=${V}`,`./app.js?v=${V}`,`./ai-worker.js?v=${V}`,`./inspection.css?v=${PEEK_V}`,`./inspection.js?v=${PEEK_V}`,"./manifest.webmanifest","./icon.svg","./apple-touch-icon.svg"];
+const GAME_V="rules-v2-20261214";
+const APP_SHELL=["./","./index.html",`./style.css?v=${V}`,`./motion.css?v=${V}`,`./tactical-ai.js?v=${V}`,`./app.js?v=${V}`,`./ai-worker.js?v=${V}`,`./inspection.css?v=${PEEK_V}`,`./inspection.js?v=${PEEK_V}`,`./game-enhancements.js?v=${GAME_V}`,`./game-enhancements.css?v=${GAME_V}`,"./manifest.webmanifest","./icon.svg","./apple-touch-icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL.map(path=>new Request(new URL(path,self.location.href),{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("taiwan-dark-chess-pwa-")&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
