@@ -99,24 +99,64 @@
     else lines.push('雙方的每種剩餘棋子皆有可能被對方食用，尚無法依此規則判定勝負。');
     return lines.join('');
   }
+  // Confirmation belongs to the app's rotated/scaled stage, not the browser UI.
+  let pendingConfirmation=null;
+  function closeConfirmation(restoreFocus=true){
+    const pending=pendingConfirmation;
+    if(!pending)return;
+    pendingConfirmation=null;
+    el('gameConfirmOverlay').classList.add('hidden');
+    pending.main.inert=pending.wasInert;
+    if(restoreFocus && pending.focus && pending.focus.isConnected && !pending.focus.disabled)
+      pending.focus.focus({preventScroll:true});
+  }
+  function openConfirmation(kind){
+    if(pendingConfirmation || !state)return;
+    const main=document.querySelector('.app-shell > main');
+    pendingConfirmation={kind,game:state,focus:document.activeElement,main,wasInert:main.inert};
+    el('gameConfirmTitle').textContent=kind==='restart'?'確認重開':'確認終局';
+    el('gameConfirmText').textContent=kind==='restart'?'確定重開？目前對局的進度將會清除。':'已符合終局條件，確定結束本局？';
+    el('gameConfirmAccept').textContent=kind==='restart'?'確認重開':'確認結束';
+    el('gameConfirmAccept').disabled=false;
+    main.inert=true;
+    el('gameConfirmOverlay').classList.remove('hidden');
+    el('gameConfirmCancel').focus({preventScroll:true});
+  }
   function judgeEndgame(){
-    if(!adjudicationAvailable()) return;
-    if(!window.confirm('確定要進行終局判斷？若符合終局條件，這場對局將立即結束。')) return;
-    if(!adjudicationAvailable()) return;
+    if(!adjudicationAvailable() || pendingConfirmation)return;
     const result=adjudicate(state.captured);
+    if(!result.winner&&!result.draw){showToast('目前無法判定終局');return;}
+    openConfirmation('endgame');
+  }
+  function acceptConfirmation(){
+    const pending=pendingConfirmation;
+    if(!pending)return;
+    if(state!==pending.game){closeConfirmation(false);return;}
+    if(pending.kind==='restart'){
+      closeConfirmation(false);
+      newGame();
+      return;
+    }
+    // AI may have moved while the dialog was visible. Never use a stale verdict
+    // or interrupt an in-flight animation. Recheck the actual current inventory.
+    if(!adjudicationAvailable()){el('gameConfirmAccept').disabled=true;return;}
+    const result=adjudicate(state.captured);
+    if(!result.winner&&!result.draw){closeConfirmation();showToast('目前無法判定終局');return;}
     const reason=adjudicationReason(result);
-    if(!result.winner&&!result.draw){showToast(reason);return;}
+    closeConfirmation(false);
     interruptCurrentGame();
     render();
     showModal('遊戲結束',reason);
   }
-
-  const baseRender=render;
+  const baseRender=render,baseShowModal=showModal;
   render=function(){
     baseRender();
     const button=document.getElementById('endgameJudgeBtn');
     if(button) button.disabled=!adjudicationAvailable();
+    if(pendingConfirmation && pendingConfirmation.kind==='endgame')
+      el('gameConfirmAccept').disabled=!adjudicationAvailable();
   };
+  showModal=function(title,text){closeConfirmation(false);return baseShowModal(title,text);};
   const baseNewGame=newGame, baseInterrupt=interruptCurrentGame;
   let tossEpoch=0,tossTimer=null;
   const el=id=>document.getElementById(id);
@@ -126,8 +166,9 @@
     const overlay=el('coinTossOverlay'); if(overlay)overlay.classList.add('hidden');
     const coin=el('tossCoin');if(coin){coin.classList.remove('coin-spinning');coin.style.removeProperty('--coin-final');}
   }
-  interruptCurrentGame=function(){cancelToss();return baseInterrupt();};
+  interruptCurrentGame=function(){closeConfirmation(false);cancelToss();return baseInterrupt();};
   newGame=function(startTurn=true){
+    closeConfirmation(false);
     cancelToss();
     baseNewGame(false);
     if(!startTurn)return;
@@ -166,11 +207,22 @@
     el('guessHeadsBtn').addEventListener('click',()=>toss('heads'));
     el('guessTailsBtn').addEventListener('click',()=>toss('tails'));
     el('newGameBtn').addEventListener('click',event=>{
-      if(!window.confirm('確定要重開？目前這場對局的進度將會清除。')){
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
+      // Stop the original immediate-restart listener; only acceptance starts a game.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openConfirmation('restart');
     },true);
+    el('gameConfirmCancel').addEventListener('click',()=>closeConfirmation());
+    el('gameConfirmAccept').addEventListener('click',acceptConfirmation);
+    document.addEventListener('keydown',event=>{
+      if(!pendingConfirmation)return;
+      if(event.key==='Escape'){event.preventDefault();closeConfirmation();}
+      if(event.key==='Tab'){
+        event.preventDefault();
+        const cancel=el('gameConfirmCancel'),accept=el('gameConfirmAccept');
+        (document.activeElement===cancel && !accept.disabled ? accept : cancel).focus({preventScroll:true});
+      }
+    });
     el('endgameJudgeBtn').addEventListener('click',judgeEndgame);
   });
 })();

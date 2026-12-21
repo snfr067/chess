@@ -241,3 +241,13 @@
 .coin-guess-actions button { min-height:44px;font-size:17px; }
 .coin-guess-actions button:disabled { opacity:.6;cursor:default; }
 @media (prefers-reduced-motion:reduce) { .toss-coin.coin-spinning,.coin-stage:has(.coin-spinning)::after { animation-duration:150ms; } }
+
+/* App-native confirmation. Existing coin geometry/animation remains untouched. */
+.game-confirm-overlay { background:rgba(19,10,5,.70); }
+.game-confirm-card { width:388px;padding:26px 28px 24px;text-align:left; }
+.game-confirm-card h2 { font-size:25px;letter-spacing:.04em; }
+.game-confirm-card p { margin:14px 0 22px;font-size:16px;line-height:1.65; }
+.game-confirm-actions { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.game-confirm-actions button { min-height:46px;font-size:16px; }
+.game-confirm-actions button:disabled { opacity:.52;cursor:default; }
+.game-confirm-actions button:focus-visible { outline:2px solid #80531e;outline-offset:3px; }

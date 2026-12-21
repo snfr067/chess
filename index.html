@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./style.css?v=tactical-v1-20261210">
   <link rel="stylesheet" href="./motion.css?v=tactical-v1-20261210">
   <link rel="stylesheet" href="./inspection.css?v=peek-v1-20261211">
-  <link rel="stylesheet" href="./game-enhancements.css?v=coin-flat-v4-20261214">
+  <link rel="stylesheet" href="./game-enhancements.css?v=confirm-v1-20261221">
 </head>
 <body>
   <div class="app-shell">
@@ -173,6 +173,16 @@
         </div>
       </section>
     </main>
+    <section id="gameConfirmOverlay" class="coin-toss-overlay game-confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameConfirmTitle" aria-describedby="gameConfirmText">
+      <div class="coin-toss-card game-confirm-card">
+        <h2 id="gameConfirmTitle">確認</h2>
+        <p id="gameConfirmText"></p>
+        <div class="game-confirm-actions">
+          <button id="gameConfirmCancel" class="secondary-btn" type="button">取消</button>
+          <button id="gameConfirmAccept" class="primary-btn" type="button">確定</button>
+        </div>
+      </div>
+    </section>
     <section id="coinTossOverlay" class="coin-toss-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="coinTossTitle">
       <div class="coin-toss-card">
         <h2 id="coinTossTitle">決定先手</h2>
@@ -243,7 +253,7 @@
 
   <script src="./tactical-ai.js?v=tactical-v1-20261210"></script>
   <script src="./app.js?v=tactical-v1-20261210"></script>
-  <script src="./game-enhancements.js?v=rules-v3-20261218"></script>
+  <script src="./game-enhancements.js?v=rules-v4-20261221"></script>
   <script src="./inspection.js?v=peek-v1-20261211"></script>
   <div id="versionBadge" class="version-badge">版本：tactical-v1-20261210</div>
 </body>
